@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>영양 팡팡! 건강 쑥쑥!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            /* 부드럽고 도톰한 그림자 (귀여움 + 안정감) */
+            --soft-shadow: 4px 6px 0px 0px rgba(0, 0, 0, 0.15);
+            --border-color: #4B5563;
+            /* 완전 검정이 아닌 진한 회색으로 부드러움 강조 */
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFFBEB;
+            /* 연한 크림색 */
+            /* 귀여운 도트 패턴 배경 */
+            background-image: radial-gradient(#FCD34D 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: #1F2937;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+
+        .cover-container {
+            width: 100%;
+            height: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* 메인 프레임 (표지 및 목차 공통) */
+        .main-frame {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid var(--border-color);
+            border-radius: 2.5rem;
+            box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        /* 카드 디자인: 신뢰감 있는 둥근 사각형 */
+        .card-btn {
+            background: white;
+            border: 3px solid #E5E7EB;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            font: inherit;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-5px);
+            border-color: #6366F1;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.2);
+        }
+
+        .card-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 시작 버튼: 둥글고 귀엽지만 단단한 느낌 */
+        .start-btn {
+            background: linear-gradient(to bottom right, #6366F1, #4F46E5);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 0px 0px #3730A3;
+            border-radius: 9999px;
+            font-family: 'Jua', sans-serif;
+            transition: all 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0px 0px #3730A3;
+            background: linear-gradient(to bottom right, #818CF8, #6366F1);
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px 0px #3730A3;
+        }
+
+        .start-btn:disabled {
+            background: #cbd5e1;
+            color: #475569;
+            box-shadow: 0 6px 0px 0px #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden-page {
+            display: none !important;
+        }
+
+        /* 타이틀 배지 스타일 */
+        .title-badge {
+            background-color: #FEF3C7;
+            border: 3px solid #F59E0B;
+            color: #92400E;
+            border-radius: 1.5rem;
+            display: inline-block;
+            box-shadow: 4px 4px 0px 0px rgba(245, 158, 11, 0.3);
+        }
+
+        /* 장식 아이콘 애니메이션 */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .floating-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 이름 선택 드롭다운 */
+        .name-select {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.4rem;
+            padding: 0.9rem 1.25rem;
+            border: 3px solid var(--border-color);
+            border-radius: 1.25rem;
+            background: white;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 0.1);
+            min-width: 260px;
+            text-align: center;
+            color: #1f2937;
+        }
+
+        .name-select:focus {
+            border-color: #6366F1;
+        }
+
+        /* 활동 iframe 페이지 */
+        #activity-page {
+            position: fixed;
+            inset: 0;
+            background: #FFFBEB;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #activity-bar {
+            flex: 0 0 auto;
+            background: linear-gradient(to right, #4F46E5, #6366F1);
+            color: white;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Jua', sans-serif;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        #activity-bar .bar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1rem;
+        }
+
+        #activity-bar .bar-tag {
+            background: #FBBF24;
+            color: #92400E;
+            padding: 0.15rem 0.6rem;
+            border-radius: 0.6rem;
+            font-size: 0.85rem;
+        }
+
+        #activity-bar button {
+            background: white;
+            color: #4F46E5;
+            border: 2px solid white;
+            border-radius: 0.75rem;
+            padding: 0.4rem 0.9rem;
+            font-family: 'Jua', sans-serif;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        #activity-bar button:hover {
+            background: #FEF3C7;
+            border-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        #activity-iframe {
+            flex: 1 1 auto;
+            border: none;
+            width: 100%;
+            background: white;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            .main-frame {
+                padding: 1.5rem 1rem;
+                border-width: 3px;
+                border-radius: 2rem;
+            }
+
+            .card-btn {
+                border-radius: 1.5rem;
+                padding: 1rem;
+            }
+
+            .name-select {
+                font-size: 1.1rem;
+                min-width: 220px;
+                padding: 0.7rem 1rem;
+            }
+
+            #activity-bar .bar-left {
+                font-size: 0.9rem;
+            }
+
+            #activity-bar button {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-2 md:p-4">
+
+    <div class="cover-container">
+
+        <!-- [페이지 1] 표지 -->
+        <main id="cover-page"
+            class="w-full h-full flex flex-col items-center justify-center animate-in fade-in duration-500">
+
+            <div class="main-frame relative">
+                <!-- 장식 아이콘 (귀여움 포인트) -->
+                <div
+                    class="floating-icon absolute -top-6 -left-4 md:-top-10 md:-left-10 text-6xl md:text-8xl transform -rotate-12 z-10 drop-shadow-md">
+                    🍎</div>
+                <div class="floating-icon absolute -bottom-6 -right-4 md:-bottom-10 md:-right-10 text-6xl md:text-8xl transform rotate-12 z-10 drop-shadow-md"
+                    style="animation-delay: 1.5s;">🥦</div>
+                <div class="floating-icon absolute top-10 right-4 md:right-10 text-4xl md:text-6xl transform rotate-6 opacity-80"
+                    style="animation-delay: 0.5s;">🥕</div>
+                <div class="floating-icon absolute bottom-10 left-4 md:left-10 text-4xl md:text-6xl transform -rotate-6 opacity-80"
+                    style="animation-delay: 1s;">🥛</div>
+
+                <!-- 타이틀 영역 -->
+                <div class="text-center flex flex-col items-center justify-center py-10 md:py-16">
+                    <p class="font-jua text-lg md:text-2xl text-gray-500 mb-4 tracking-widest">어린이 영양 교육</p>
+                    <h1 class="font-jua text-center leading-tight space-y-3">
+                        <span class="block text-5xl md:text-7xl lg:text-8xl text-indigo-600 drop-shadow-sm">
+                            영양 팡팡!
+                        </span>
+                        <span class="block text-5xl md:text-7xl lg:text-8xl text-orange-500 drop-shadow-sm">
+                            건강 쑥쑥!
+                        </span>
+                    </h1>
+                </div>
+
+                <div class="pb-6 md:pb-10">
+                    <button onclick="goToLogin()" class="start-btn text-2xl md:text-4xl px-12 py-4 md:px-24 md:py-6">
+                        시작하기 ▶
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- [페이지 2] 이름 선택 -->
+        <main id="login-page"
+            class="hidden-page w-full h-full flex flex-col items-center justify-center animate-in fade-in slide-in-from-bottom-5 duration-500">
+            <div class="main-frame">
+                <div class="text-center mb-6 md:mb-8">
+                    <h2 class="font-jua text-2xl md:text-4xl">
+                        <span class="title-badge px-6 py-3 md:px-10 md:py-4">
+                            내 이름을 골라주세요 🙋
+                        </span>
+                    </h2>
+                </div>
+                <div class="flex flex-col items-center gap-6 py-8 w-full max-w-md">
+                    <select id="name-select" class="name-select w-full">
+                        <option value="">⏳ 이름을 불러오는 중...</option>
+                    </select>
+                    <p id="login-error" class="text-red-500 font-jua text-sm hidden text-center break-keep px-4"></p>
+                    <button id="login-btn" onclick="goToToc()" disabled
+                        class="start-btn text-xl md:text-2xl px-10 py-3 md:px-16 md:py-4">
+                        들어가기 ▶
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- [페이지 3] 활동 선택 -->
+        <main id="toc-page"
+            class="hidden-page w-full h-full flex flex-col items-center justify-center animate-in fade-in slide-in-from-bottom-5 duration-500">
+
+            <div class="main-frame h-auto min-h-[60vh] md:min-h-[70vh]">
+                <!-- 안내 문구 (표지와 통일감 있는 디자인) -->
+                <div class="text-center mb-8 md:mb-12 shrink-0">
+                    <h2 class="font-jua text-2xl md:text-4xl">
+                        <span class="title-badge px-6 py-3 md:px-10 md:py-4">
+                            <span id="welcome-name">친구</span>야, 신나는 영양 탐험을 떠나요! 🚩
+                        </span>
+                    </h2>
+                </div>
+
+                <!-- 카드 영역 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 w-full px-2 md:px-8 flex-grow">
+                    <!-- 활동 1 -->
+                    <button type="button" onclick="openActivity('pangpang1')"
+                        class="card-btn group bg-gradient-to-br from-indigo-50 to-white">
+                        <div
+                            class="bg-white w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center border-4 border-indigo-100 mb-4 group-hover:scale-110 transition-transform shadow-sm">
+                            <span class="text-4xl md:text-5xl">1️⃣</span>
+                        </div>
+                        <h3 class="font-jua text-2xl md:text-3xl mb-2 text-indigo-700">영양 팡팡! 1</h3>
+                        <p class="text-base md:text-xl font-bold text-gray-600">
+                            영양소에 대해 알아보기 🧐
+                        </p>
+                        <span
+                            class="mt-4 text-xs md:text-sm text-indigo-400 font-bold border border-indigo-200 px-3 py-1 rounded-full">
+                            이름과 기능 / 음식 찾기
+                        </span>
+                    </button>
+
+                    <!-- 활동 2 -->
+                    <button type="button" onclick="openActivity('pangpang2')"
+                        class="card-btn group bg-gradient-to-br from-green-50 to-white">
+                        <div
+                            class="bg-white w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center border-4 border-green-100 mb-4 group-hover:scale-110 transition-transform shadow-sm">
+                            <span class="text-4xl md:text-5xl">2️⃣</span>
+                        </div>
+                        <h3 class="font-jua text-2xl md:text-3xl mb-2 text-green-700">영양 팡팡! 2</h3>
+                        <p class="text-base md:text-xl font-bold text-gray-600">
+                            균형잡힌 식생활 🥗
+                        </p>
+                        <span
+                            class="mt-4 text-xs md:text-sm text-green-500 font-bold border border-green-200 px-3 py-1 rounded-full">
+                            영양 신호등 / 식단 구성
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- [페이지 4] 활동 화면 (iframe) -->
+        <div id="activity-page" class="hidden-page">
+            <div id="activity-bar">
+                <div class="bar-left">
+                    <span id="activity-title">활동</span>
+                    <span class="bar-tag">🙋 <span id="activity-name"></span></span>
+                </div>
+                <button onclick="closeActivity()">⬅ 활동 선택으로</button>
+            </div>
+            <iframe id="activity-iframe" src="about:blank" allow="clipboard-write"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        // ⚠️ Google Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
+        //    apps_script.gs 파일을 배포한 뒤 받은 URL입니다.
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3_W_W-ClF7roLRfZkLlingp8JBaIzrSLRyxL9D2dae5mJUfZLO9SFfZb8R4D51b1w/exec';
+
+        let selectedName = '';
+
+        function goToLogin() {
+            window.scrollTo(0, 0);
+            document.getElementById('cover-page').classList.add('hidden-page');
+            document.getElementById('login-page').classList.remove('hidden-page');
+            loadNames();
+        }
+
+        async function loadNames() {
+            const select = document.getElementById('name-select');
+            const errorEl = document.getElementById('login-error');
+            const loginBtn = document.getElementById('login-btn');
+            errorEl.classList.add('hidden');
+            loginBtn.disabled = true;
+
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+                select.innerHTML = '<option value="">⚙️ 설정이 필요해요</option>';
+                errorEl.textContent = 'Apps Script URL이 설정되지 않았어요. 선생님께 문의해주세요.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL + '?action=getNames');
+                const data = await res.json();
+
+                if (data.error || !Array.isArray(data.names)) {
+                    throw new Error(data.error || '응답 형식이 올바르지 않습니다.');
+                }
+                if (data.names.length === 0) {
+                    throw new Error('명단이 비어 있어요.');
+                }
+
+                select.innerHTML = '<option value="">-- 이름을 선택하세요 --</option>';
+                data.names.forEach(function (name) {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    select.appendChild(opt);
+                });
+
+                select.onchange = function () {
+                    loginBtn.disabled = !select.value;
+                };
+            } catch (err) {
+                console.error(err);
+                select.innerHTML = '<option value="">-- 명단 불러오기 실패 --</option>';
+                errorEl.textContent = '명단을 불러오지 못했어요. 인터넷 또는 시트 공유 설정을 확인해주세요.';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function goToToc() {
+            const select = document.getElementById('name-select');
+            if (!select.value) return;
+            selectedName = select.value;
+            document.getElementById('welcome-name').textContent = selectedName;
+            document.getElementById('login-page').classList.add('hidden-page');
+            document.getElementById('toc-page').classList.remove('hidden-page');
+        }
+
+        function openActivity(which) {
+            const file = which === 'pangpang1' ? '영양팡팡1.html' : '영양 팡팡2.html';
+            const title = which === 'pangpang1' ? '영양 팡팡! 1' : '영양 팡팡! 2';
+
+            document.getElementById('activity-title').textContent = title;
+            document.getElementById('activity-name').textContent = selectedName;
+
+            const params = new URLSearchParams({
+                name: selectedName,
+                activity: which,
+                api: APPS_SCRIPT_URL
+            });
+
+            const iframe = document.getElementById('activity-iframe');
+            iframe.src = encodeURI(file) + '?' + params.toString();
+
+            document.getElementById('activity-page').classList.remove('hidden-page');
+        }
+
+        function closeActivity() {
+            document.getElementById('activity-iframe').src = 'about:blank';
+            document.getElementById('activity-page').classList.add('hidden-page');
+        }
+    </script>
+</body>
+
+</html>

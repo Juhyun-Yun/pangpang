@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>영양 팡팡! 건강 쑥쑥! 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --retro-shadow: 3px 3px 0px 0px rgba(0,0,0,1);
+            --small-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #ffedd5; /* 배경색: 살구색 */
+            color: #000;
+            touch-action: manipulation;
+            overflow: hidden; 
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .font-jua { font-family: 'Jua', sans-serif; }
+
+        .retro-card {
+            background: white;
+            border: 3px solid #000;
+            box-shadow: var(--retro-shadow);
+            border-radius: 1rem;
+        }
+
+        /* 메인 메뉴 탭 버튼 */
+        .nav-tab {
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0px 0px #000;
+            transition: all 0.2s;
+            background-color: white;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .nav-tab:active { transform: translateY(2px); box-shadow: 1px 1px 0px 0px #000; }
+
+        .icon-btn {
+            border: 2px solid #000;
+            box-shadow: var(--small-shadow);
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            font-size: 1.2rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        .icon-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+
+        .draggable-food {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            background: white;
+            border: 2px solid #000;
+            padding: 4px 8px;
+            border-radius: 6px;
+            box-shadow: 2px 2px 0px 0px #000;
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: transform 0.1s;
+            display: inline-block;
+            z-index: 50;
+        }
+        .draggable-food:active { cursor: grabbing; }
+
+        .tray-slot {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.1);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 900;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            position: relative;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+        .tray-slot.over { border-color: #10B981; background: #ecfdf5; transform: scale(1.02); }
+
+        .traffic-light {
+            width: 50px;
+            height: 130px;
+            background: #1f2937;
+            border: 3px solid #000;
+            border-radius: 9999px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+            padding: 6px 0;
+            box-shadow: 3px 3px 0px 0px #000;
+        }
+        .light-bulb {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #4b5563;
+            border: 2px solid #000;
+            transition: all 0.3s;
+        }
+        .light-bulb.red.active { background: #ef4444; box-shadow: 0 0 15px #ef4444; border-color: #7f1d1d; }
+        .light-bulb.yellow.active { background: #fbbf24; box-shadow: 0 0 15px #fbbf24; border-color: #78350f; }
+        .light-bulb.green.active { background: #22c55e; box-shadow: 0 0 15px #22c55e; border-color: #14532d; }
+
+        .food-check-btn {
+            border: 1px solid #000;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 1px 1px 0px 0px #000;
+            text-align: center;
+            transition: all 0.1s;
+        }
+        .food-check-btn.compact { padding: 4px 4px; letter-spacing: -0.5px; }
+        .food-check-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+        .food-check-btn.selected { background: #FDE047; transform: translate(1px, 1px); box-shadow: none; border-color: #B45309; color: #451a03; }
+
+        .hidden-page { display: none !important; }
+
+        .quiz-input {
+            width: 70px;
+            border-bottom: 2px solid #000;
+            background: transparent;
+            text-align: center;
+            font-weight: 900;
+            color: #059669;
+            outline: none;
+            font-size: 1rem;
+            border-radius: 0;
+        }
+
+        .func-input-s {
+            width: 60px;
+            border-bottom: 2px solid #3b82f6;
+            background: transparent;
+            text-align: center;
+            font-weight: 900;
+            color: #1d4ed8;
+            outline: none;
+            font-size: 0.85rem;
+            border-radius: 0;
+            padding: 0 2px;
+        }
+        .func-input-l {
+            width: 80px;
+            border-bottom: 2px solid #3b82f6;
+            background: transparent;
+            text-align: center;
+            font-weight: 900;
+            color: #1d4ed8;
+            outline: none;
+            font-size: 0.85rem;
+            border-radius: 0;
+            padding: 0 2px;
+        }
+
+        @media (min-width: 768px) {
+            .quiz-input { width: 120px; font-size: 1.3rem; }
+            .func-input-s { width: 100px; font-size: 1.1rem; }
+            .func-input-l { width: 120px; font-size: 1.1rem; }
+            .draggable-food { font-size: 1.1rem; padding: 8px 16px; }
+            .food-check-btn { font-size: 1rem; padding: 8px 14px; }
+            .traffic-light { width: 70px; height: 180px; }
+            .light-bulb { width: 40px; height: 40px; }
+        }
+
+        .thought-area {
+            width: 100%;
+            height: 100px;
+            border: 2px solid #000;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            resize: none;
+            background-color: #fffbeb;
+            outline: none;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .is-dragging {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: scale(1.1) rotate(3deg);
+            opacity: 0.9;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.3);
+        }
+
+        /* --- 우측 인덱스 탭 스타일 --- */
+        .right-tab-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 3rem; 
+            gap: 0.5rem; 
+            width: 55px; 
+            flex-shrink: 0; 
+            z-index: 0; 
+            margin-left: -4px; 
+        }
+
+        .index-tab {
+            width: 100%;
+            height: 40px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #000;
+            border-left: none; 
+            border-radius: 0 10px 10px 0; 
+            font-family: 'Jua', sans-serif;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            line-height: 1.2;
+            text-align: center;
+            color: white; 
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2); 
+        }
+        
+        .index-tab:hover {
+            transform: translateX(3px);
+        }
+
+        .index-tab.active {
+            width: 115%; 
+            font-weight: 900;
+            box-shadow: none; 
+            border-left: 4px solid transparent; 
+        }
+
+        /* 메인 컨테이너 (종이) */
+        #paper-container {
+            background: #fffaf0; 
+            border: 3px solid #000; 
+            box-shadow: 0 0 0 0 transparent, 6px 6px 0px 0px rgba(0,0,0,0.15);
+            border-radius: 1.5rem;
+            position: relative;
+            z-index: 10; 
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        @media (min-width: 768px) {
+            .right-tab-container { width: 70px; gap: 0.75rem; }
+            .index-tab { height: 50px; font-size: 0.95rem; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+        .animate-pop { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn {
+            0% { transform: scale(0.98); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col h-screen overflow-hidden box-border bg-[#ffdcc9]">
+
+<div class="relative w-full h-full max-w-6xl mx-auto flex items-stretch">
+    
+    <!-- 1. 메인 페이지 레이어 (종이) -->
+    <div id="paper-container" class="flex-grow shadow-lg">
+        
+        <!-- [메인 화면] -->
+        <main id="welcome" class="flex-grow flex flex-col justify-start pt-5 animate-pop overflow-y-auto z-10 px-4 md:px-8">
+            <div class="text-center mb-2">
+                <h1 class="font-jua text-2xl md:text-4xl relative inline-block mb-4">
+                    <span class="bg-orange-500 text-white px-6 py-2 border-2 border-black inline-block shadow-[3px_3px_0px_0px_#000] transform -rotate-1 rounded-lg">
+                        영양 팡팡! 건강 쑥쑥! 2 🥗
+                    </span>
+                </h1>
+                <p class="font-jua text-xl md:text-3xl text-teal-800 mb-2">균형 잡힌 식생활의 비밀!</p>
+            </div>
+            <nav class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full pb-4">
+                <div onclick="showPage('thought_page')" class="nav-tab bg-amber-50 p-4 hover:bg-amber-100 h-32 md:h-44 shadow-md border-2">
+                    <span class="text-4xl md:text-6xl mb-3">🤔</span>
+                    <span class="font-jua text-lg md:text-2xl text-teal-900 leading-tight">생각 열기<br><span class="text-sm md:text-base text-amber-700 font-bold">나의 식습관은?</span></span>
+                </div>
+                <div onclick="showPage('page1')" class="nav-tab bg-white p-4 hover:bg-gray-50 h-32 md:h-44 shadow-md border-2">
+                    <span class="text-4xl md:text-6xl mb-3">🚦</span>
+                    <span class="font-jua text-lg md:text-2xl text-teal-900 leading-tight">영양 신호등<br><span class="text-sm md:text-base text-gray-500 font-bold">골고루 먹었나요?</span></span>
+                </div>
+                <div onclick="showPage('page2')" class="nav-tab bg-white p-4 hover:bg-gray-50 h-32 md:h-44 shadow-md border-2">
+                    <span class="text-4xl md:text-6xl mb-3">🍱</span>
+                    <span class="font-jua text-lg md:text-2xl text-teal-900 leading-tight">식단 구성하기<br><span class="text-sm md:text-base text-gray-500 font-bold">직접 담아봐요</span></span>
+                </div>
+                <div onclick="showPage('page4')" class="nav-tab border-amber-500 bg-amber-50 py-4 flex-row gap-4 col-span-1 sm:col-span-3 hover:bg-amber-100 h-20 md:h-28 shadow-md border-2">
+                    <span class="text-2xl md:text-4xl">🏁</span>
+                    <span class="font-jua text-lg md:text-2xl text-amber-900">핵심 개념 정리하기</span>
+                </div>
+            </nav>
+        </main>
+
+        <!-- [활동 1: 생각 쓰기] -->
+        <main id="thought_page" class="hidden-page flex flex-col h-full animate-pop z-10 pt-4">
+            <div class="flex-grow flex flex-col justify-center items-center px-4 overflow-y-auto">
+                <div class="retro-card p-6 md:p-10 bg-amber-50 border-black w-full max-w-2xl shadow-none border-2">
+                    <h2 class="font-jua text-xl md:text-3xl text-amber-900 mb-4 text-center">🤔 균형 잡힌 식사를 하려면?</h2>
+                    <p class="text-base md:text-lg font-bold text-gray-700 leading-relaxed mb-6 text-center break-keep">
+                        우리 몸이 쑥쑥 자라기 위해 필요한 올바른 식습관은 무엇일까요?<br>
+                        여러분의 생각을 자유롭게 적어보세요!
+                    </p>
+                    <textarea id="user-thought" class="thought-area font-jua text-lg" placeholder="예: 채소도 골고루 먹어야 해요..."></textarea>
+                </div>
+            </div>
+            <div class="flex-none flex items-center justify-between mt-2 px-6 pb-6 bg-[#fffaf0]">
+                <button class="icon-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="showPage('welcome')" title="홈 화면">🏠</button>
+                <button onclick="openThoughtPopup()" class="nav-tab py-2 px-8 bg-teal-500 border-black text-white flex-row gap-2 hover:bg-teal-600 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                    <span class="font-jua text-lg md:text-xl">다 적었어요!</span>
+                    <span class="text-xl">➡️</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- [활동 2: 영양 신호등] -->
+        <main id="page1" class="hidden-page flex flex-col h-full overflow-hidden animate-pop z-10 pt-2">
+            <div class="flex-none mb-2 px-4">
+                <div class="retro-card p-3 bg-yellow-50 border-yellow-600 text-center relative shadow-none border-2">
+                    <div class="absolute top-0 left-0 w-3 h-full bg-yellow-400 rounded-l-lg"></div>
+                    <h2 class="font-jua text-xl md:text-3xl text-yellow-900">🚦 반짝반짝! 영양 신호등</h2>
+                    <p class="text-sm md:text-base font-bold text-gray-600">오늘 먹은 음식을 모두 선택하고 분석 버튼을 눌러보세요!</p>
+                </div>
+            </div>
+
+            <div class="flex-grow flex flex-col md:flex-row gap-4 overflow-hidden px-4 pb-2">
+                <div class="flex-grow overflow-y-auto pr-2 custom-scrollbar">
+                    <div class="space-y-3 pb-24 md:pb-4">
+                        <section class="bg-white p-3 rounded-xl border-2 border-orange-200">
+                            <h3 class="font-jua text-sm md:text-base text-orange-600 mb-2 flex items-center gap-2">
+                                <span class="bg-orange-100 px-2 py-0.5 rounded">🍚</span> 곡류 (탄수화물)
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🍚 쌀밥</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🍞 식빵</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🍕 피자</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🍝 국수</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🥔 감자</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'carbs')">🥣 시리얼</button>
+                            </div>
+                        </section>
+                        <section class="bg-white p-3 rounded-xl border-2 border-red-200">
+                            <h3 class="font-jua text-sm md:text-base text-red-600 mb-2 flex items-center gap-2">
+                                <span class="bg-red-100 px-2 py-0.5 rounded">🍖</span> 고기·생선·달걀 (단백질)
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🍖 불고기</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🍗 치킨</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🥓 햄</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🍳 달걀</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🐟 생선</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🍲 두부</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'protein')">🥘 된장찌개</button>
+                            </div>
+                        </section>
+                        <section class="bg-white p-3 rounded-xl border-2 border-green-200">
+                            <h3 class="font-jua text-sm md:text-base text-green-600 mb-2 flex items-center gap-2">
+                                <span class="bg-green-100 px-2 py-0.5 rounded">🥗</span> 채소/과일류 (비타민)
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'vitamin')">🥢 나물</button>
+                                <button class="food-check-btn compact" onclick="toggleTrafficFood(this, 'vitamin')">🥗 샐러드</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'vitamin')">🥬 김치</button>
+                                <button class="food-check-btn compact" onclick="toggleTrafficFood(this, 'vitamin')">⬜ 깍두기</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'vitamin')">🍎 사과</button>
+                                <button class="food-check-btn" onclick="toggleTrafficFood(this, 'vitamin')">🍓 딸기</button>
+                                <button class="food-check-btn compact" onclick="toggleTrafficFood(this, 'vitamin')">🍌 바나나</button>
+                            </div>
+                        </section>
+                        <div class="grid grid-cols-2 gap-3">
+                            <section class="bg-white p-3 rounded-xl border-2 border-yellow-200">
+                                <h3 class="font-jua text-sm md:text-base text-yellow-600 mb-2">🥜 유지류</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'fat')">🥜 견과류</button>
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'fat')">🧈 버터</button>
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'fat')">🍳 식용유</button>
+                                </div>
+                            </section>
+                            <section class="bg-white p-3 rounded-xl border-2 border-cyan-200">
+                                <h3 class="font-jua text-sm md:text-base text-cyan-600 mb-2">🥛 우유/물</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'mineral')">🥛 우유</button>
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'mineral')">🧀 치즈</button>
+                                    <button class="food-check-btn" onclick="toggleTrafficFood(this, 'water')">💧 물</button>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none flex flex-row md:flex-col items-center justify-between p-3 bg-gray-100 border-2 border-gray-300 rounded-2xl md:w-56 shadow-inner shrink-0 h-auto md:h-full">
+                    <div class="traffic-light flex-none mr-4 md:mr-0 md:mb-4">
+                        <div id="light-red" class="light-bulb red"></div>
+                        <div id="light-yellow" class="light-bulb yellow"></div>
+                        <div id="light-green" class="light-bulb green"></div>
+                    </div>
+                    
+                    <div class="flex-grow flex flex-col justify-start w-full gap-2">
+                        <button onclick="analyzeNutrition()" class="w-full bg-teal-600 text-white font-jua text-base py-2 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000] active:translate-y-1 active:shadow-none transition-all">
+                            분석 🚀
+                        </button>
+                        <button onclick="resetTraffic()" class="w-full bg-white text-gray-600 font-jua text-sm py-1.5 rounded-xl border-2 border-gray-400 hover:bg-gray-50 mb-2">
+                            다시 하기 🔄
+                        </button>
+                        
+                         <div class="min-h-[3rem] flex items-center justify-center text-center">
+                            <p id="traffic-text" class="font-jua text-sm text-gray-500 break-keep leading-tight"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-none flex items-center justify-between mt-auto pt-2 px-6 pb-6 relative z-50 bg-[#fffaf0]">
+                <div class="flex gap-2">
+                    <button class="icon-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="showPage('welcome')" title="홈 화면">🏠</button>
+                    <div onclick="showPage('thought_page')" class="nav-tab py-2 px-4 bg-white border-gray-400 text-gray-600 flex-row gap-2 hover:bg-gray-100">
+                        <span class="font-jua text-sm md:text-base">⬅️ 이전</span>
+                    </div>
+                </div>
+                <div onclick="showPage('page2')" class="nav-tab py-2 px-6 bg-teal-500 border-black text-white flex-row gap-2 hover:bg-teal-600 shadow-[2px_2px_0px_0px_#000] cursor-pointer">
+                    <span class="font-jua text-base md:text-lg">다음: 식단 구성하기</span>
+                    <span>➡️</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- [활동 3: 식단 구성하기] -->
+        <main id="page2" class="hidden-page flex flex-col h-full overflow-hidden animate-pop z-10 pt-2">
+            <div class="flex-none mb-2 px-4">
+                <div class="retro-card p-3 bg-blue-50 border-blue-600 text-center shadow-none border-2">
+                    <h2 class="font-jua text-xl md:text-3xl text-blue-800 font-bold">🍱 골고루 담아! 건강 식단 구성하기</h2>
+                    <p class="text-sm text-blue-600 font-bold">아래 음식을 드래그해서 식판을 채워주세요!</p>
+                </div>
+            </div>
+
+            <div class="flex-grow flex flex-col md:flex-row gap-4 overflow-hidden px-4 pb-2">
+                <div class="md:w-1/3 flex flex-col gap-3 h-1/3 md:h-auto min-h-[160px]">
+                    <div class="retro-card p-3 flex-grow bg-white overflow-y-auto border-black border-[2px] relative" id="tray-food-source">
+                        <div class="flex flex-wrap justify-center content-start gap-2 mt-2">
+                            <div class="draggable-food" draggable="true" id="t1" data-type="grain">🍚 쌀밥</div>
+                            <div class="draggable-food" draggable="true" id="t2" data-type="grain">🍛 볶음밥</div>
+                            <div class="draggable-food" draggable="true" id="t11" data-type="soup">🍲 미역국</div>
+                            <div class="draggable-food" draggable="true" id="t12" data-type="soup">🥘 된장국</div>
+                            <div class="draggable-food" draggable="true" id="t3" data-type="protein">🍖 불고기</div>
+                            <div class="draggable-food" draggable="true" id="t4" data-type="protein">🐟 생선구이</div>
+                            <div class="draggable-food" draggable="true" id="t9" data-type="protein">🍳 계란말이</div>
+                            <div class="draggable-food" draggable="true" id="t13" data-type="protein">🍗 치킨너겟</div>
+                            <div class="draggable-food" draggable="true" id="t5" data-type="veg">🥢 나물무침</div>
+                            <div class="draggable-food" draggable="true" id="t6" data-type="veg">🥗 샐러드</div>
+                            <div class="draggable-food" draggable="true" id="t10" data-type="veg">🥬 김치</div>
+                            <div class="draggable-food" draggable="true" id="t14" data-type="veg">🥗 잡채</div>
+                            <div class="draggable-food" draggable="true" id="t15" data-type="veg">⬜ 깍두기</div>
+                            <div class="draggable-food" draggable="true" id="t7" data-type="fruit">🍎 사과</div>
+                            <div class="draggable-food" draggable="true" id="t8" data-type="dairy">🥛 우유</div>
+                            <div class="draggable-food" draggable="true" id="t16" data-type="dairy">🥤 요구르트</div>
+                        </div>
+                    </div>
+                    <button onclick="resetTray()" class="w-full bg-gray-200 border-2 border-black py-2 rounded-xl font-jua text-gray-700 hover:bg-gray-300 text-base">
+                        식판 비우기 🔄
+                    </button>
+                </div>
+
+                <div class="md:w-2/3 h-2/3 md:h-auto bg-slate-300 border-[6px] border-slate-400 rounded-[3rem] p-4 shadow-[inset_0_4px_10px_rgba(0,0,0,0.1)] overflow-hidden relative flex flex-col justify-between">
+                    <div class="flex h-[45%] gap-3 mb-3">
+                        <div class="tray-slot flex-1 h-full rounded-[1.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="반찬1">반찬1</div>
+                        <div class="flex flex-row flex-none w-[30%] gap-1">
+                            <div class="tray-slot flex-1 h-full rounded-[1.2rem] text-[0.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="반찬2">반찬2</div>
+                            <div class="tray-slot flex-1 h-full rounded-[1.2rem] text-[0.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="반찬3">반찬3</div>
+                        </div>
+                        <div class="tray-slot flex-1 h-full rounded-[1.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="반찬4">반찬4</div>
+                    </div>
+
+                    <div class="flex h-[55%] gap-3">
+                        <div class="tray-slot flex-1 h-full rounded-[2.5rem] rounded-tr-[0.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="밥">밥</div>
+                        <div class="tray-slot flex-1 h-full rounded-[2.5rem] rounded-tl-[0.8rem]" ondrop="dropToTray(event)" ondragover="allowDrop(event)" data-label="국">국</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-none flex items-center justify-between mt-auto pt-2 px-6 pb-6">
+                <div class="flex gap-2">
+                    <button class="icon-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="showPage('welcome')" title="홈 화면">🏠</button>
+                    <div onclick="showPage('page1')" class="nav-tab py-2 px-4 bg-white border-gray-400 text-gray-600 flex-row gap-2 hover:bg-gray-100">
+                        <span class="font-jua text-sm md:text-base">⬅️ 이전</span>
+                    </div>
+                </div>
+                <div onclick="goToReasoningPage()" class="nav-tab py-2 px-6 bg-teal-500 border-black text-white flex-row gap-2 hover:bg-teal-600 shadow-[2px_2px_0px_0px_#000]">
+                    <span class="font-jua text-base md:text-lg">다음: 생각 적기</span>
+                    <span>➡️</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- [나만의 건강 식단 (리포트)] -->
+        <main id="reason_page" class="hidden-page flex flex-col h-full animate-pop relative z-10 pt-4">
+            <div class="flex-grow w-full overflow-y-auto px-4 py-4 flex flex-col items-center pb-4">
+                <div id="final-report-card" class="retro-card p-6 md:p-10 bg-blue-50 border-black w-full max-w-2xl shrink-0 shadow-none border-2">
+                    <div class="text-center mb-6">
+                        <h2 class="font-jua text-2xl md:text-4xl text-blue-900 mb-2">📄 나만의 건강 식단</h2>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border-2 border-blue-300 mb-6">
+                        <h3 class="font-jua text-lg text-blue-800 mb-3 text-center">🍱 내가 만든 식단</h3>
+                        <div id="report-tray-view" class="bg-slate-200 p-2 rounded-xl flex gap-1 w-full h-[300px] pointer-events-none">
+                             <div class="flex items-center justify-center w-full h-full text-gray-400 text-sm">식판을 먼저 차려주세요</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-3">
+                        <h3 class="font-jua text-xl text-blue-900">왜 이렇게 식단을 구성했나요?</h3>
+                    </div>
+                    <textarea id="meal-reason" class="thought-area font-jua border-blue-300 focus:border-blue-500 mb-2 text-lg h-32" placeholder="예: 뼈를 튼튼하게 하기 위해 우유를 담았어요!"></textarea>
+                </div>
+                
+                <button onclick="downloadReport()" class="mt-6 bg-indigo-600 text-white px-8 py-3 rounded-xl font-jua text-lg shadow-lg hover:bg-indigo-700 flex items-center gap-2 shrink-0 mb-4 transition-transform active:scale-95">
+                    <span>📸 이미지로 저장하기</span>
+                </button>
+            </div>
+
+            <div class="flex-none w-full flex items-center justify-between px-6 pb-8 pt-4 border-t-2 border-teal-100 z-50 bg-[#F0FDFA]">
+                <div class="flex gap-2">
+                    <button class="icon-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="showPage('welcome')" title="홈 화면">🏠</button>
+                    <button onclick="showPage('page2')" class="icon-btn bg-white hover:bg-gray-100" title="이전으로">⬅️</button>
+                </div>
+                <div onclick="showPage('page4')" class="nav-tab py-2 px-8 bg-teal-500 border-black text-white flex-row gap-2 hover:bg-teal-600 shadow-[2px_2px_0px_0px_#000]">
+                    <span class="font-jua text-lg md:text-xl">다음: 핵심 개념 정리</span>
+                    <span>➡️</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- [활동 4: 핵심 개념 정리] -->
+        <main id="page4" class="hidden-page flex flex-col h-full overflow-hidden animate-pop z-10 pt-2">
+            <div class="flex-none mb-2 px-4">
+                 <div class="retro-card p-3 bg-teal-50 border-teal-600 text-center shadow-none border-2">
+                    <h2 class="font-jua text-xl md:text-3xl text-teal-800">🏁 핵심 개념 정리</h2>
+                 </div>
+            </div>
+
+            <div class="flex-grow overflow-y-auto px-4 pb-4 custom-scrollbar">
+                <div class="retro-card p-5 md:p-8 bg-white border-teal-600 max-w-3xl mx-auto w-full shadow-none border-0">
+                    
+                    <div class="space-y-6 text-left font-bold text-gray-800 break-keep">
+                        <!-- 문제 1 -->
+                        <div class="bg-teal-50 p-5 rounded-2xl border-2 border-teal-200 shadow-sm relative mt-4">
+                            <span class="absolute -top-3 left-4 bg-teal-500 text-white text-xs px-3 py-1 rounded font-black">문제 1</span>
+                            <p class="text-base md:text-lg mb-4 text-center font-black text-teal-900 mt-2">6대 영양소와 하는 일을 연결해 빈칸을 채워보세요.</p>
+                            
+                            <div class="grid grid-cols-1 gap-y-3 text-base">
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-orange-600 font-black w-16 text-center">곡류</span>에는
+                                    <input type="text" id="ans1" class="func-input-s" placeholder="???">
+                                    이(가) 들어있어
+                                    <input type="text" id="ans2" class="func-input-s" placeholder="???">
+                                    를 만들어요.
+                                </div>
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-red-600 font-black w-16 text-center">고기류</span>에는
+                                    <input type="text" id="ans3" class="func-input-s" placeholder="???">
+                                    이(가) 들어있어
+                                    <input type="text" id="ans4" class="func-input-s" placeholder="?">
+                                    을 만들어요.
+                                </div>
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-green-600 font-black w-16 text-center">채소류</span>에는
+                                    <input type="text" id="ans5" class="func-input-s" placeholder="???">
+                                    이(가) 들어있어 몸의 기능을
+                                    <input type="text" id="ans6" class="func-input-s" placeholder="??">
+                                    해요.
+                                </div>
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-yellow-600 font-black w-16 text-center">유지류</span>에는
+                                    <input type="text" id="ans7" class="func-input-s" placeholder="??">
+                                    이(가) 들어있어
+                                    <input type="text" id="ans8" class="func-input-s" placeholder="??">
+                                    을 유지해요.
+                                </div>
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-blue-600 font-black w-16 text-center">우유</span>에는
+                                    <input type="text" id="ans9" class="func-input-s" placeholder="???">
+                                    이(가) 들어있어
+                                    <input type="text" id="ans10" class="func-input-s" placeholder="?">
+                                    를 튼튼하게 해요.
+                                </div>
+                                <div class="flex items-center flex-wrap gap-2 bg-white p-2 rounded-lg border border-teal-100">
+                                    <span class="text-cyan-600 font-black w-16 text-center">물</span>은 몸속의
+                                    <input type="text" id="ans11" class="func-input-l" placeholder="???">
+                                    을 배출해요.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 문제 2 -->
+                        <div class="bg-amber-50 p-5 rounded-2xl border-2 border-amber-200 shadow-sm mt-6 text-center relative">
+                            <span class="absolute -top-3 left-4 bg-amber-500 text-white text-xs px-3 py-1 rounded font-black">문제 2</span>
+                            <div class="py-3">
+                                <p class="text-base md:text-xl leading-loose font-black text-gray-800">
+                                    다양한 음식을 <input type="text" id="k7" class="quiz-input text-amber-600 border-amber-600" placeholder="???">
+                                    섭취해야 <br class="hidden md:block">
+                                    <input type="text" id="k8" class="quiz-input text-green-600 border-green-600" placeholder="????">
+                                    <span class="text-green-600">성장</span>할 수 있어요!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 flex-wrap">
+                        <button onclick="checkFinal()" class="w-full sm:w-auto bg-black text-white px-8 py-3 rounded-xl font-jua text-lg shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)] active:translate-y-1 active:shadow-none transition-all">
+                            ✨ 정답 확인
+                        </button>
+                        <button onclick="fillAnswers()" class="w-full sm:w-auto bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-jua text-lg hover:bg-gray-300 transition-colors">
+                            👀 정답 보기
+                        </button>
+                        <button id="save-btn" onclick="saveActivity()" class="w-full sm:w-auto bg-indigo-600 text-white px-8 py-3 rounded-xl font-jua text-lg shadow-[3px_3px_0px_0px_rgba(49,46,129,1)] active:translate-y-1 active:shadow-none transition-all">
+                            💾 저장하기
+                        </button>
+                    </div>
+
+                    <div id="final-success" class="mt-6 hidden animate-bounce text-center p-4 bg-green-50 rounded-xl border-2 border-green-400">
+                        <p class="font-jua text-2xl text-green-700">🎉 축하합니다!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-none flex items-center justify-start gap-2 mt-auto pt-2 px-6 pb-6 bg-[#fffaf0]">
+                <button class="icon-btn bg-red-100 text-red-600 hover:bg-red-200" onclick="showPage('welcome')" title="홈 화면">🏠</button>
+                <div onclick="showPage('reason_page')" class="nav-tab py-2 px-4 bg-white border-gray-400 text-gray-600 flex-row gap-2 hover:bg-gray-100">
+                    <span class="font-jua text-sm md:text-base">⬅️ 이전</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 2. 우측 인덱스 탭 (페이지 뒤에 위치: z-0) -->
+    <div class="right-tab-container">
+        <button onclick="showPage('welcome')" id="tab-welcome" class="index-tab bg-red-500 active">홈</button>
+        <button onclick="showPage('thought_page')" id="tab-thought_page" class="index-tab bg-orange-500">생각<br>열기</button>
+        <button onclick="showPage('page1')" id="tab-page1" class="index-tab bg-yellow-500">영양<br>신호등</button>
+        <button onclick="showPage('page2')" id="tab-page2" class="index-tab bg-blue-500">식단<br>구성</button>
+        <button onclick="showPage('page4')" id="tab-page4" class="index-tab bg-teal-600">개념<br>정리</button>
+    </div>
+
+</div>
+
+<!-- 팝업 모달들 -->
+<div id="custom-popup" class="modal-overlay">
+    <div class="retro-card p-5 max-w-xs w-full text-center bg-white border-teal-500 border-[3px] animate-pop">
+        <div class="text-4xl mb-3">🥗</div>
+        <p class="text-gray-600 font-bold mb-4 break-keep text-sm">
+            균형 잡힌 식사가 무엇인지<br>함께 알아보러 갈까요?
+        </p>
+        <button onclick="closeThoughtPopup()" class="w-full bg-teal-500 text-white py-2 rounded-lg font-jua text-lg shadow-[2px_2px_0px_0px_#134e4a] active:translate-y-1 active:shadow-none transition-all">
+            좋아요! 출발! 🚀
+        </button>
+    </div>
+</div>
+
+<div id="blank-warning-popup" class="modal-overlay">
+    <div class="retro-card p-5 max-w-xs w-full text-center bg-white border-amber-500 border-[3px] animate-pop">
+        <div class="text-4xl mb-3">✍️</div>
+        <p class="text-gray-600 font-bold mb-4 break-keep text-sm">빈칸을 먼저 채워보세요.</p>
+        <button onclick="closeBlankPopup()" class="w-full bg-amber-500 text-white py-2 rounded-lg font-jua text-lg shadow-[2px_2px_0px_0px_#78350f] active:translate-y-1 active:shadow-none transition-all">
+            확인
+        </button>
+    </div>
+</div>
+
+<script>
+    // 탭 활성화 로직
+    function updateActiveTab(pageId) {
+        document.querySelectorAll('.index-tab').forEach(tab => {
+            tab.classList.remove('active', 'font-bold', 'z-30');
+            tab.style.transform = ''; 
+        });
+        const activeTab = document.getElementById('tab-' + pageId);
+        if (activeTab) {
+            activeTab.classList.add('active', 'font-bold', 'z-30');
+            // 활성 탭은 왼쪽으로 살짝 이동하여 테두리를 덮음 (메인 컨테이너 위로)
+            activeTab.style.transform = 'translateX(-3px)'; 
+        }
+    }
+
+    // 페이지 전환 로직
+    function showPage(pageId) {
+        document.querySelectorAll('main').forEach(p => p.classList.add('hidden-page'));
+        const targetPage = document.getElementById(pageId);
+        targetPage.classList.remove('hidden-page');
+        targetPage.classList.remove('animate-pop');
+        void targetPage.offsetWidth;
+        targetPage.classList.add('animate-pop');
+        const scrollable = targetPage.querySelector('.overflow-y-auto');
+        if (scrollable) scrollable.scrollTop = 0;
+        
+        if(pageId === 'reason_page') {
+            updateReportView();
+        }
+        updateActiveTab(pageId);
+    }
+    
+    // 식판 내용 복사 및 스타일 최적화 함수 (이미지 출력 오류 방지)
+    function updateReportView() {
+        const originalTray = document.querySelector('#page2 .md\\:w-2\\/3');
+        const reportContainer = document.getElementById('report-tray-view');
+        
+        if(originalTray) {
+            reportContainer.innerHTML = '';
+            const clone = originalTray.cloneNode(true);
+            
+            // 캡처 시 오류를 유발하는 복잡한 기존 스타일 클래스 제거
+            clone.classList.remove(
+                'md:w-2/3', 'h-2/3', 'md:h-auto', 
+                'border-[6px]', 'rounded-[2.5rem]', 'rounded-[3rem]', 
+                'shadow-[inset_0_4px_10px_rgba(0,0,0,0.1)]'
+            );
+            
+            // 캡처에 최적화된 깔끔한 스타일 적용
+            clone.classList.add('w-full', 'h-full', 'bg-slate-300', 'border-4', 'border-slate-400', 'rounded-2xl');
+            
+            // 인라인 스타일로 크기 강제 고정 및 그림자 제거
+            clone.style.width = '100%';
+            clone.style.height = '100%';
+            clone.style.boxShadow = 'none'; 
+            
+            // 내부 요소(슬롯 및 음식) 스타일 정리
+            clone.querySelectorAll('.tray-slot').forEach(slot => {
+                slot.removeAttribute('ondrop');
+                slot.removeAttribute('ondragover');
+                slot.style.boxShadow = 'none';
+                slot.style.border = '2px solid #cbd5e1'; // 테두리 명확하게
+                
+                // 음식 아이템 처리
+                const food = slot.querySelector('.draggable-food');
+                if (food) {
+                    food.removeAttribute('draggable');
+                    
+                    // 기존 스케일 클래스 및 스타일 제거
+                    food.className = 'draggable-food bg-white border-2 border-black rounded-lg font-black text-center shadow-none'; 
+                    
+                    // Flexbox로 텍스트 정중앙 배치 (강제 적용)
+                    food.style.display = 'flex'; 
+                    food.style.alignItems = 'center';
+                    food.style.justifyContent = 'center';
+                    food.style.width = 'fit-content';
+                    food.style.height = 'auto';
+                    food.style.transform = 'none'; 
+                    food.style.zoom = '1';
+                    food.style.margin = '0 auto';
+                    
+                    // 칸 크기에 따라 폰트 및 패딩 재설정
+                    // 상단 패딩을 0으로 하고 하단 패딩을 늘려서 텍스트를 위로 올림
+                    const label = slot.getAttribute('data-label');
+                    if (label.includes('반찬2') || label.includes('반찬3')) {
+                        // 작은 칸
+                        food.style.fontSize = '0.7rem';
+                        food.style.paddingTop = '0px'; // 상단 여백 제거
+                        food.style.paddingBottom = '6px'; // 하단 여백 추가로 위로 밀기
+                        food.style.paddingLeft = '2px';
+                        food.style.paddingRight = '2px';
+                        food.style.lineHeight = '1.2';
+                        // 박스 위치 미세 조정
+                        food.style.transform = 'translateY(-2px)'; 
+                    } else {
+                        // 큰 칸
+                        food.style.fontSize = '0.9rem';
+                        food.style.paddingTop = '0px'; // 상단 여백 제거
+                        food.style.paddingBottom = '8px'; // 하단 여백 대폭 추가
+                        food.style.paddingLeft = '8px';
+                        food.style.paddingRight = '8px';
+                        food.style.lineHeight = '1.2';
+                        // 박스 위치 미세 조정
+                        food.style.transform = 'translateY(-3px)';
+                    }
+                }
+            });
+            
+            reportContainer.appendChild(clone);
+        }
+    }
+    
+    // 리포트 다운로드 (옵션 보완)
+    function downloadReport() {
+        const element = document.getElementById('final-report-card');
+        const textarea = document.getElementById('meal-reason');
+        const textVal = textarea.value;
+        const textDiv = document.createElement('div');
+        
+        // 텍스트 영역 변환 스타일 유지
+        textDiv.className = textarea.className;
+        textDiv.style.height = textarea.offsetHeight + 'px';
+        textDiv.style.whiteSpace = 'pre-wrap';
+        textDiv.style.overflow = 'hidden';
+        textDiv.style.border = '1px solid #93c5fd'; // 테두리 선명하게
+        textDiv.innerText = textVal || '(내용 없음)';
+        
+        textarea.parentNode.insertBefore(textDiv, textarea);
+        textarea.style.display = 'none';
+
+        // html2canvas 옵션 추가
+        html2canvas(element, { 
+            scale: 2,
+            backgroundColor: '#eff6ff', 
+            useCORS: true,
+            // 텍스트 렌더링 개선 옵션
+            onclone: (clonedDoc) => {
+                const clonedElement = clonedDoc.getElementById('final-report-card');
+                if(clonedElement) {
+                    clonedElement.style.fontSmooth = 'always';
+                }
+            }
+        }).then(canvas => {
+            textarea.style.display = 'block';
+            textDiv.remove();
+            
+            const link = document.createElement('a');
+            link.download = '나만의_건강_식단.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+
+    function openThoughtPopup() {
+        const txt = document.getElementById('user-thought').value.trim();
+        if(txt.length < 1) {
+            alert('생각을 조금만 더 적어주세요! 😊');
+            return;
+        }
+        document.getElementById('custom-popup').style.display = 'flex';
+    }
+
+    function closeThoughtPopup() {
+        document.getElementById('custom-popup').style.display = 'none';
+        showPage('page1');
+    }
+
+    function closeBlankPopup() {
+        document.getElementById('blank-warning-popup').style.display = 'none';
+    }
+
+    let trafficCounts = { carbs:0, protein:0, fat:0, vitamin:0, mineral:0, water:0 };
+    
+    function toggleTrafficFood(btn, type) {
+        btn.classList.toggle('selected');
+        if(btn.classList.contains('selected')) trafficCounts[type]++;
+        else trafficCounts[type]--;
+    }
+
+    function resetTraffic() {
+        document.querySelectorAll('.food-check-btn').forEach(btn => btn.classList.remove('selected'));
+        trafficCounts = { carbs:0, protein:0, fat:0, vitamin:0, mineral:0, water:0 };
+        document.getElementById('light-red').classList.remove('active');
+        document.getElementById('light-yellow').classList.remove('active');
+        document.getElementById('light-green').classList.remove('active');
+        document.getElementById('traffic-text').innerHTML = "";
+    }
+
+    function analyzeNutrition() {
+        let activeNutrients = 0;
+        if(trafficCounts.carbs > 0) activeNutrients++;
+        if(trafficCounts.protein > 0) activeNutrients++;
+        if(trafficCounts.fat > 0) activeNutrients++;
+        if(trafficCounts.vitamin > 0) activeNutrients++;
+        if(trafficCounts.mineral > 0) activeNutrients++;
+        if(trafficCounts.water > 0) activeNutrients++;
+
+        const r = document.getElementById('light-red');
+        const y = document.getElementById('light-yellow');
+        const g = document.getElementById('light-green');
+        const t = document.getElementById('traffic-text');
+
+        r.classList.remove('active'); y.classList.remove('active'); g.classList.remove('active');
+
+        if(activeNutrients === 0) { 
+            t.innerText = "선택된 음식이 없어요! 😅"; 
+            return; 
+        }
+
+        if(activeNutrients <= 2) {
+            r.classList.add('active');
+            t.innerHTML = "<span class='text-red-600 font-black'>빨간불!</span> 골고루 먹어요!";
+        } else if(activeNutrients >= 5) {
+            g.classList.add('active');
+            t.innerHTML = "<span class='text-green-600 font-black'>초록불!</span> 최고예요!";
+        } else {
+            y.classList.add('active');
+            t.innerHTML = "<span class='text-yellow-600 font-black'>노란불!</span> 더 다양하게!";
+        }
+    }
+
+    function allowDrop(e) { 
+        e.preventDefault(); 
+        if(!e.currentTarget.classList.contains('over')) {
+           e.currentTarget.classList.add('over');
+        }
+    }
+    
+    const draggables = document.querySelectorAll('.draggable-food');
+    const slots = document.querySelectorAll('.tray-slot');
+
+    slots.forEach(slot => {
+        slot.addEventListener('dragleave', (e) => {
+            slot.classList.remove('over');
+        });
+    });
+
+    draggables.forEach(d => {
+        d.addEventListener('dragstart', (e) => { 
+            e.dataTransfer.setData("text", e.target.id); 
+            d.classList.add('opacity-50'); 
+        });
+        d.addEventListener('dragend', () => { 
+            d.classList.remove('opacity-50'); 
+            slots.forEach(s => s.classList.remove('over')); 
+        });
+        
+        d.addEventListener('touchstart', touchStart, {passive: false});
+        d.addEventListener('touchmove', touchMove, {passive: false});
+        d.addEventListener('touchend', touchEnd, {passive: false});
+    });
+
+    function dropToTray(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('over');
+        const data = e.dataTransfer.getData("text");
+        const el = document.getElementById(data);
+        handleTrayDrop(el, e.currentTarget);
+    }
+
+    function handleTrayDrop(el, slot) {
+        if (!el || !slot) return;
+        if (slot.children.length > 0) return;
+
+        slot.innerText = "";
+        slot.appendChild(el);
+        
+        const label = slot.getAttribute('data-label');
+        const isSmallSlot = (label === '반찬2' || label === '반찬3');
+
+        el.classList.remove('is-dragging'); 
+        el.style.left = '';
+        el.style.top = '';
+        el.style.position = '';
+        
+        el.classList.remove('scale-75', 'scale-90', 'scale-95', 'origin-center');
+        el.classList.remove('text-sm', 'text-base'); 
+
+        if (isSmallSlot) {
+            el.classList.add('scale-75', 'origin-center'); 
+            el.style.fontSize = '0.6rem'; 
+            el.style.padding = '2px 4px'; 
+        } else {
+            el.classList.add('scale-95', 'origin-center');
+            el.style.fontSize = '0.9rem'; 
+            el.style.padding = '4px 8px'; 
+        }
+
+        checkTrayCompletion();
+    }
+
+    function checkTrayCompletion() {
+        let filledCount = 0;
+        slots.forEach(s => { if(s.children.length > 0) filledCount++; });
+    }
+
+    function resetTray() {
+        const source = document.getElementById('tray-food-source').querySelector('.flex');
+        slots.forEach(slot => {
+            if(slot.children.length > 0) {
+                const food = slot.children[0];
+                food.classList.remove('scale-75', 'scale-90', 'scale-95', 'origin-center');
+                food.style.fontSize = ''; 
+                food.style.padding = ''; 
+                source.appendChild(food);
+            }
+            slot.innerText = slot.getAttribute('data-label');
+        });
+    }
+
+    function goToReasoningPage() {
+        let filledCount = 0;
+        slots.forEach(s => { if(s.children.length > 0) filledCount++; });
+        if(filledCount < 6) {
+            alert('식판의 빈자리를 모두 채워주세요! 🍱');
+            return;
+        }
+        showPage('reason_page');
+    }
+
+    let activeDraggable = null;
+
+    function touchStart(e) {
+        activeDraggable = e.target.closest('.draggable-food');
+        if(!activeDraggable) return;
+        activeDraggable.classList.add('is-dragging');
+        const touch = e.touches[0];
+        const rect = activeDraggable.getBoundingClientRect();
+        activeDraggable.style.left = (touch.clientX - rect.width/2) + 'px';
+        activeDraggable.style.top = (touch.clientY - rect.height/2) + 'px';
+    }
+
+    function touchMove(e) {
+        if (!activeDraggable) return;
+        e.preventDefault(); 
+        const touch = e.touches[0];
+        const w = activeDraggable.offsetWidth;
+        const h = activeDraggable.offsetHeight;
+        activeDraggable.style.left = (touch.clientX - w / 2) + 'px';
+        activeDraggable.style.top = (touch.clientY - h / 2) + 'px';
+    }
+
+    function touchEnd(e) {
+        if (!activeDraggable) return;
+        const touch = e.changedTouches[0];
+        activeDraggable.style.display = 'none';
+        let elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        activeDraggable.style.display = ''; 
+        const slot = elemBelow ? elemBelow.closest('.tray-slot') : null;
+        if (slot) {
+            handleTrayDrop(activeDraggable, slot);
+        } else {
+            activeDraggable.classList.remove('is-dragging');
+            activeDraggable.style.left = '';
+            activeDraggable.style.top = '';
+        }
+        activeDraggable = null;
+    }
+
+    function fillAnswers() {
+        document.getElementById('ans1').value = '탄수화물';
+        document.getElementById('ans2').value = '에너지';
+        document.getElementById('ans3').value = '단백질';
+        document.getElementById('ans4').value = '몸';
+        document.getElementById('ans5').value = '비타민';
+        document.getElementById('ans6').value = '조절';
+        document.getElementById('ans7').value = '지방';
+        document.getElementById('ans8').value = '체온';
+        document.getElementById('ans9').value = '무기질';
+        document.getElementById('ans10').value = '뼈';
+        document.getElementById('ans11').value = '노폐물';
+        document.getElementById('k7').value = '골고루';
+        document.getElementById('k8').value = '건강하게';
+    }
+
+    function checkFinal() {
+        const k7 = document.getElementById('k7').value.replace(/\s/g, '');
+        const k8 = document.getElementById('k8').value.replace(/\s/g, '');
+        const k7Valid = k7.includes('골고루') || k7.includes('균형');
+        const k8Valid = k8.includes('건강') || k8.includes('튼튼') || k8.includes('쑥쑥');
+
+        if(k7Valid && k8Valid) {
+            document.getElementById('final-success').classList.remove('hidden');
+            const container = document.querySelector('#page4 .overflow-y-auto');
+            if(container) container.scrollTop = container.scrollHeight;
+        } else {
+            document.getElementById('blank-warning-popup').style.display = 'flex';
+        }
+    }
+    
+    // 초기 로드 시 탭 설정
+    updateActiveTab('welcome');
+
+    // ───── 학생 이름 / 저장 기능 (부모 프레임에서 URL 파라미터로 전달) ─────
+    const __urlParams = new URLSearchParams(window.location.search);
+    const __studentName = __urlParams.get('name') || '';
+    const __apiUrl = __urlParams.get('api') || '';
+
+    if (__studentName) {
+        const headerSpan = document.querySelector('#welcome h1 span');
+        if (headerSpan) {
+            const tag = document.createElement('span');
+            tag.style.fontSize = '0.6em';
+            tag.style.background = '#fef3c7';
+            tag.style.color = '#92400e';
+            tag.style.padding = '2px 8px';
+            tag.style.borderRadius = '8px';
+            tag.style.marginLeft = '8px';
+            tag.style.border = '2px solid #92400e';
+            tag.textContent = '🙋 ' + __studentName;
+            headerSpan.appendChild(tag);
+        }
+    }
+
+    function getTrayComposition() {
+        const parts = [];
+        document.querySelectorAll('#page2 .tray-slot').forEach(function (slot) {
+            const label = slot.getAttribute('data-label') || '';
+            const food = slot.querySelector('.draggable-food');
+            const foodText = food ? food.innerText.trim() : '(비어있음)';
+            parts.push(label + ': ' + foodText);
+        });
+        return parts.join(' / ');
+    }
+
+    function getTrafficResult() {
+        const txt = (document.getElementById('traffic-text').innerText || '').trim();
+        if (!txt) return '(분석 안 함)';
+        const selected = [];
+        document.querySelectorAll('#page1 .food-check-btn.selected').forEach(function (b) {
+            selected.push(b.innerText.trim());
+        });
+        return txt + (selected.length ? ' [선택 음식: ' + selected.join(', ') + ']' : '');
+    }
+
+    function saveActivity() {
+        const btn = document.getElementById('save-btn');
+        if (!__studentName || !__apiUrl) {
+            alert('학생 이름이 확인되지 않았어요.\n메인 화면(영양 팡팡)에서 다시 시작해주세요.');
+            return;
+        }
+
+        const fields = [
+            (document.getElementById('user-thought').value || '').trim(),
+            getTrafficResult(),
+            getTrayComposition(),
+            (document.getElementById('meal-reason').value || '').trim(),
+            (document.getElementById('ans1').value || '').trim(),
+            (document.getElementById('ans2').value || '').trim(),
+            (document.getElementById('ans3').value || '').trim(),
+            (document.getElementById('ans4').value || '').trim(),
+            (document.getElementById('ans5').value || '').trim(),
+            (document.getElementById('ans6').value || '').trim(),
+            (document.getElementById('ans7').value || '').trim(),
+            (document.getElementById('ans8').value || '').trim(),
+            (document.getElementById('ans9').value || '').trim(),
+            (document.getElementById('ans10').value || '').trim(),
+            (document.getElementById('ans11').value || '').trim(),
+            (document.getElementById('k7').value || '').trim(),
+            (document.getElementById('k8').value || '').trim()
+        ];
+
+        const payload = {
+            name: __studentName,
+            activity: 'pangpang2',
+            fields: fields
+        };
+
+        btn.disabled = true;
+        const oldText = btn.innerText;
+        btn.innerText = '⏳ 저장 중...';
+
+        fetch(__apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                btn.innerText = '✅ 저장 완료!';
+                btn.style.background = '#16a34a';
+                btn.style.boxShadow = '3px 3px 0px 0px #14532d';
+            } else {
+                throw new Error((data && data.error) || '응답 오류');
+            }
+        })
+        .catch(function (err) {
+            console.error(err);
+            alert('저장에 실패했어요: ' + err.message);
+            btn.disabled = false;
+            btn.innerText = oldText;
+        });
+    }
+</script>

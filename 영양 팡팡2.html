@@ -297,6 +297,57 @@
             0% { transform: scale(0.98); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
+
+        /* ───── 피드백·움직임 애니메이션 ───── */
+        /* 오답: 좌우로 흔들기 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-2deg); }
+            40% { transform: translateX(7px) rotate(2deg); }
+            60% { transform: translateX(-5px) rotate(-1deg); }
+            80% { transform: translateX(5px) rotate(1deg); }
+        }
+        .shake { animation: shake 0.45s ease-in-out; }
+
+        /* 식판에 담기: 통통 튀며 자리잡기 */
+        @keyframes plop {
+            0% { transform: scale(0.4) rotate(-8deg); }
+            55% { transform: scale(1.15) rotate(4deg); }
+            100% { transform: scale(0.95) rotate(0); }
+        }
+        .plop { animation: plop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* 버튼 눌림 반응 (음식 선택) */
+        @keyframes btnBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+        .btn-bounce { animation: btnBounce 0.28s ease; }
+
+        /* 신호등 흔들며 켜지기 */
+        @keyframes lightJiggle {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-4deg); }
+            75% { transform: rotate(4deg); }
+        }
+        .light-jiggle { animation: lightJiggle 0.5s ease; }
+
+        /* 성공 뱃지 튀어나오기 */
+        @keyframes trophyPop {
+            0% { transform: scale(0) rotate(-20deg); }
+            60% { transform: scale(1.2) rotate(8deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .trophy-pop { animation: trophyPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* 색종이 (축하) */
+        .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 3000; overflow: hidden; }
+        .confetti-layer span { position: absolute; top: -12%; will-change: transform; }
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+            100% { transform: translate(var(--x-end), 115vh) rotate(var(--rot)); opacity: 0.9; }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 flex flex-col h-screen overflow-hidden box-border bg-[#ffdcc9]">
@@ -710,6 +761,58 @@
 </div>
 
 <script>
+    // ───── 효과음 (외부 파일 없이 Web Audio API로 생성) ─────
+    let __audioCtx = null;
+    function __tone(freq, dur, type, vol, when) {
+        try {
+            if (!__audioCtx) __audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const ctx = __audioCtx;
+            const t = ctx.currentTime + (when || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.15));
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + (dur || 0.15) + 0.02);
+        } catch (e) {}
+    }
+    function playCorrect() { __tone(660, 0.13, 'sine', 0.18); __tone(990, 0.16, 'sine', 0.16, 0.09); }
+    function playWrong() { __tone(196, 0.2, 'square', 0.12); __tone(147, 0.22, 'square', 0.1, 0.08); }
+    function playPop() { __tone(520, 0.08, 'triangle', 0.12); }
+    function playSuccess() {
+        [523, 659, 784, 1047, 1319].forEach(function (f, i) { __tone(f, 0.22, 'triangle', 0.16, i * 0.11); });
+    }
+
+    // ───── 색종이 축하 효과 ─────
+    function launchConfetti() {
+        const colors = ['#ef4444', '#f59e0b', '#facc15', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+        const emojis = ['🍎', '🥦', '🥕', '🥛', '⭐', '🎉'];
+        const layer = document.createElement('div');
+        layer.className = 'confetti-layer';
+        document.body.appendChild(layer);
+        for (let i = 0; i < 90; i++) {
+            const p = document.createElement('span');
+            if (Math.random() < 0.25) {
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.fontSize = (14 + Math.random() * 16) + 'px';
+            } else {
+                p.style.width = (7 + Math.random() * 7) + 'px';
+                p.style.height = (10 + Math.random() * 8) + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.borderRadius = '2px';
+            }
+            p.style.left = (Math.random() * 100) + '%';
+            p.style.setProperty('--x-end', ((Math.random() * 2 - 1) * 140) + 'px');
+            p.style.setProperty('--rot', (Math.random() * 720) + 'deg');
+            p.style.animation = 'confettiFall ' + (2 + Math.random() * 1.6) + 's ' + (Math.random() * 0.4) + 's linear forwards';
+            layer.appendChild(p);
+        }
+        setTimeout(function () { layer.remove(); }, 4800);
+    }
+
     // 탭 활성화 로직
     function updateActiveTab(pageId) {
         document.querySelectorAll('.index-tab').forEach(tab => {
@@ -725,6 +828,8 @@
     }
 
     // 페이지 전환 로직
+    let currentPageId = 'welcome';
+
     function showPage(pageId) {
         document.querySelectorAll('main').forEach(p => p.classList.add('hidden-page'));
         const targetPage = document.getElementById(pageId);
@@ -734,11 +839,13 @@
         targetPage.classList.add('animate-pop');
         const scrollable = targetPage.querySelector('.overflow-y-auto');
         if (scrollable) scrollable.scrollTop = 0;
-        
+
         if(pageId === 'reason_page') {
             updateReportView();
         }
         updateActiveTab(pageId);
+        currentPageId = pageId;
+        if (typeof saveDemoProgress === 'function') saveDemoProgress();
     }
     
     // 식판 내용 복사 및 스타일 최적화 함수 (이미지 출력 오류 방지)
@@ -884,7 +991,10 @@
     
     function toggleTrafficFood(btn, type) {
         btn.classList.toggle('selected');
-        if(btn.classList.contains('selected')) trafficCounts[type]++;
+        btn.classList.remove('btn-bounce');
+        void btn.offsetWidth;
+        btn.classList.add('btn-bounce');
+        if(btn.classList.contains('selected')) { trafficCounts[type]++; playPop(); }
         else trafficCounts[type]--;
     }
 
@@ -913,20 +1023,32 @@
 
         r.classList.remove('active'); y.classList.remove('active'); g.classList.remove('active');
 
-        if(activeNutrients === 0) { 
-            t.innerText = "선택된 음식이 없어요! 😅"; 
-            return; 
+        if(activeNutrients === 0) {
+            t.innerText = "선택된 음식이 없어요! 😅";
+            playWrong();
+            return;
+        }
+
+        const lightBox = document.querySelector('.traffic-light');
+        if (lightBox) {
+            lightBox.classList.remove('light-jiggle');
+            void lightBox.offsetWidth;
+            lightBox.classList.add('light-jiggle');
         }
 
         if(activeNutrients <= 2) {
             r.classList.add('active');
             t.innerHTML = "<span class='text-red-600 font-black'>빨간불!</span> 골고루 먹어요!";
+            playWrong();
         } else if(activeNutrients >= 5) {
             g.classList.add('active');
             t.innerHTML = "<span class='text-green-600 font-black'>초록불!</span> 최고예요!";
+            playSuccess();
+            launchConfetti();
         } else {
             y.classList.add('active');
             t.innerHTML = "<span class='text-yellow-600 font-black'>노란불!</span> 더 다양하게!";
+            playPop();
         }
     }
 
@@ -975,27 +1097,36 @@
 
         slot.innerText = "";
         slot.appendChild(el);
-        
+
         const label = slot.getAttribute('data-label');
         const isSmallSlot = (label === '반찬2' || label === '반찬3');
 
-        el.classList.remove('is-dragging'); 
+        el.classList.remove('is-dragging');
         el.style.left = '';
         el.style.top = '';
         el.style.position = '';
-        
+
         el.classList.remove('scale-75', 'scale-90', 'scale-95', 'origin-center');
-        el.classList.remove('text-sm', 'text-base'); 
+        el.classList.remove('text-sm', 'text-base');
 
         if (isSmallSlot) {
-            el.classList.add('scale-75', 'origin-center'); 
-            el.style.fontSize = '0.6rem'; 
-            el.style.padding = '2px 4px'; 
+            el.classList.add('scale-75', 'origin-center');
+            el.style.fontSize = '0.6rem';
+            el.style.padding = '2px 4px';
         } else {
             el.classList.add('scale-95', 'origin-center');
-            el.style.fontSize = '0.9rem'; 
-            el.style.padding = '4px 8px'; 
+            el.style.fontSize = '0.9rem';
+            el.style.padding = '4px 8px';
         }
+
+        slot.classList.remove('plop');
+        void slot.offsetWidth;
+        slot.classList.add('plop');
+        slot.addEventListener('animationend', function handler() {
+            slot.classList.remove('plop');
+            slot.removeEventListener('animationend', handler);
+        });
+        playCorrect();
 
         checkTrayCompletion();
     }
@@ -1003,6 +1134,9 @@
     function checkTrayCompletion() {
         let filledCount = 0;
         slots.forEach(s => { if(s.children.length > 0) filledCount++; });
+        if (filledCount === slots.length) {
+            setTimeout(function () { playSuccess(); launchConfetti(); }, 250);
+        }
     }
 
     function resetTray() {
@@ -1091,10 +1225,24 @@
         const k8Valid = k8.includes('건강') || k8.includes('튼튼') || k8.includes('쑥쑥');
 
         if(k7Valid && k8Valid) {
-            document.getElementById('final-success').classList.remove('hidden');
+            const success = document.getElementById('final-success');
+            success.classList.remove('hidden');
+            success.classList.remove('trophy-pop');
+            void success.offsetWidth;
+            success.classList.add('trophy-pop');
+            playSuccess();
+            launchConfetti();
+            if (typeof clearDemoProgress === 'function') clearDemoProgress();
             const container = document.querySelector('#page4 .overflow-y-auto');
             if(container) container.scrollTop = container.scrollHeight;
         } else {
+            playWrong();
+            const btn = document.querySelector('#page4 button[onclick="checkFinal()"]');
+            if (btn) {
+                btn.classList.remove('shake');
+                void btn.offsetWidth;
+                btn.classList.add('shake');
+            }
             document.getElementById('blank-warning-popup').style.display = 'flex';
         }
     }
@@ -1106,6 +1254,8 @@
     const __urlParams = new URLSearchParams(window.location.search);
     const __studentName = __urlParams.get('name') || '';
     const __apiUrl = __urlParams.get('api') || '';
+    const __demo = (__urlParams.get('demo') === '1') || !__apiUrl;
+    const __progressKey = 'progress:pangpang2:' + (__studentName || 'guest');
 
     if (__studentName) {
         const headerSpan = document.querySelector('#welcome h1 span');
@@ -1146,6 +1296,13 @@
 
     function saveActivity() {
         const btn = document.getElementById('save-btn');
+
+        // 체험(데모) 모드: 시트 저장 대신 안내만 보여준다.
+        if (__demo) {
+            showDemoSaveNotice();
+            return;
+        }
+
         if (!__studentName || !__apiUrl) {
             alert('학생 이름이 확인되지 않았어요.\n메인 화면(영양 팡팡)에서 다시 시작해주세요.');
             return;
@@ -1202,5 +1359,59 @@
             btn.disabled = false;
             btn.innerText = oldText;
         });
+    }
+
+    /* ───── 체험(데모) 모드: 이어하기 저장/복원 + 저장 안내 ───── */
+    function collectDemoState() {
+        const inputs = {};
+        document.querySelectorAll('input, textarea').forEach(function (el) {
+            if (el.id) inputs[el.id] = el.value;
+        });
+        return { page: currentPageId, inputs: inputs };
+    }
+
+    function saveDemoProgress() {
+        if (!__demo) return;
+        try { localStorage.setItem(__progressKey, JSON.stringify(collectDemoState())); } catch (e) {}
+    }
+
+    function restoreDemoProgress() {
+        if (!__demo) return;
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem(__progressKey)); } catch (e) {}
+        if (!s) return;
+        if (s.inputs) {
+            Object.keys(s.inputs).forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = s.inputs[id];
+            });
+        }
+        if (s.page && document.getElementById(s.page)) showPage(s.page);
+    }
+
+    function clearDemoProgress() {
+        try { localStorage.removeItem(__progressKey); } catch (e) {}
+    }
+
+    function showDemoSaveNotice() {
+        let m = document.getElementById('demo-save-modal');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'demo-save-modal';
+            m.className = 'modal-overlay';
+            m.innerHTML = '<div class="retro-card p-5 md:p-6 max-w-xs w-full text-center bg-white border-teal-600 border-[3px] animate-pop">'
+                + '<div class="text-4xl mb-2">💾</div>'
+                + '<p class="font-jua text-base md:text-lg leading-relaxed mb-4 break-keep">지금은 체험 모드예요.<br><span class="text-teal-600">선생님이 구글 시트를 연결하면 저장돼요.</span><br>지금까지 한 내용은 이 기기에 저장되어 다음에 이어서 할 수 있어요.</p>'
+                + '<button id="demo-save-ok" class="bg-teal-500 text-white px-5 py-2 rounded-xl font-jua text-base shadow-[3px_3px_0px_0px_#000] w-full">확인</button>'
+                + '</div>';
+            document.body.appendChild(m);
+            m.querySelector('#demo-save-ok').addEventListener('click', function () { m.style.display = 'none'; });
+        }
+        m.style.display = 'flex';
+    }
+
+    if (__demo) {
+        document.addEventListener('input', saveDemoProgress);
+        restoreDemoProgress();
     }
 </script>

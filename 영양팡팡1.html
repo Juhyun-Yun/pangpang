@@ -235,6 +235,57 @@
             0% { transform: scale(0.98); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
+
+        /* ───── 피드백·움직임 애니메이션 ───── */
+        /* 오답: 좌우로 흔들기 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-2deg); }
+            40% { transform: translateX(7px) rotate(2deg); }
+            60% { transform: translateX(-5px) rotate(-1deg); }
+            80% { transform: translateX(5px) rotate(1deg); }
+        }
+        .shake { animation: shake 0.45s ease-in-out; }
+
+        /* 정답 드롭: 통통 튀며 자리잡기 */
+        @keyframes plop {
+            0% { transform: scale(0.4) rotate(-8deg); }
+            55% { transform: scale(1.25) rotate(4deg); }
+            100% { transform: scale(0.9) rotate(0); }
+        }
+        .plop { animation: plop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* 정답 구역: 초록 펄스 */
+        @keyframes zonePulse {
+            0% { box-shadow: inset 0 0 0 0 rgba(16,185,129,0); }
+            40% { box-shadow: inset 0 0 24px 4px rgba(16,185,129,0.45); }
+            100% { box-shadow: inset 0 0 10px rgba(0,0,0,0.05); }
+        }
+        .zone-pulse { animation: zonePulse 0.55s ease-out; }
+
+        /* 카드 뒤집기 (기능 열기) */
+        @keyframes cardFlip {
+            0% { transform: perspective(600px) rotateY(0); }
+            50% { transform: perspective(600px) rotateY(-14deg) scale(1.04); }
+            100% { transform: perspective(600px) rotateY(0); }
+        }
+        .card-flip { animation: cardFlip 0.5s ease; }
+
+        /* 성공 뱃지 튀어나오기 */
+        @keyframes trophyPop {
+            0% { transform: scale(0) rotate(-20deg); }
+            60% { transform: scale(1.2) rotate(8deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .trophy-pop { animation: trophyPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* 색종이 (축하) */
+        .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 3000; overflow: hidden; }
+        .confetti-layer span { position: absolute; top: -12%; will-change: transform; }
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+            100% { transform: translate(var(--x-end), 115vh) rotate(var(--rot)); opacity: 0.9; }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 flex flex-col h-screen overflow-hidden box-border bg-[#a7f3d0]">
@@ -556,6 +607,58 @@
         water: { name: "물", shortFunc: "영양소를 운반하고 노폐물을 몸 밖으로 내보내는" }
     };
 
+    // ───── 효과음 (외부 파일 없이 Web Audio API로 생성) ─────
+    let __audioCtx = null;
+    function __tone(freq, dur, type, vol, when) {
+        try {
+            if (!__audioCtx) __audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const ctx = __audioCtx;
+            const t = ctx.currentTime + (when || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.15));
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + (dur || 0.15) + 0.02);
+        } catch (e) {}
+    }
+    function playCorrect() { __tone(660, 0.13, 'sine', 0.18); __tone(990, 0.16, 'sine', 0.16, 0.09); }
+    function playWrong() { __tone(196, 0.2, 'square', 0.12); __tone(147, 0.22, 'square', 0.1, 0.08); }
+    function playPop() { __tone(520, 0.08, 'triangle', 0.12); }
+    function playSuccess() {
+        [523, 659, 784, 1047, 1319].forEach(function (f, i) { __tone(f, 0.22, 'triangle', 0.16, i * 0.11); });
+    }
+
+    // ───── 색종이 축하 효과 ─────
+    function launchConfetti() {
+        const colors = ['#ef4444', '#f59e0b', '#facc15', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+        const emojis = ['🍎', '🥦', '🥕', '🥛', '⭐', '🎉'];
+        const layer = document.createElement('div');
+        layer.className = 'confetti-layer';
+        document.body.appendChild(layer);
+        for (let i = 0; i < 90; i++) {
+            const p = document.createElement('span');
+            if (Math.random() < 0.25) {
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.fontSize = (14 + Math.random() * 16) + 'px';
+            } else {
+                p.style.width = (7 + Math.random() * 7) + 'px';
+                p.style.height = (10 + Math.random() * 8) + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.borderRadius = '2px';
+            }
+            p.style.left = (Math.random() * 100) + '%';
+            p.style.setProperty('--x-end', ((Math.random() * 2 - 1) * 140) + 'px');
+            p.style.setProperty('--rot', (Math.random() * 720) + 'deg');
+            p.style.animation = 'confettiFall ' + (2 + Math.random() * 1.6) + 's ' + (Math.random() * 0.4) + 's linear forwards';
+            layer.appendChild(p);
+        }
+        setTimeout(function () { layer.remove(); }, 4800);
+    }
+
     // 탭 활성화 로직
     function updateActiveTab(pageId) {
         document.querySelectorAll('.index-tab').forEach(function (tab) {
@@ -569,6 +672,8 @@
         }
     }
 
+    let currentPageId = 'welcome';
+
     function showPage(pageId) {
         document.querySelectorAll('main').forEach(function (p) { p.classList.add('hidden-page'); });
         const target = document.getElementById(pageId);
@@ -579,10 +684,16 @@
         const scrollable = target.querySelector('.overflow-y-auto');
         if (scrollable) scrollable.scrollTop = 0;
         updateActiveTab(pageId);
+        currentPageId = pageId;
+        if (typeof saveDemoProgress === 'function') saveDemoProgress();
     }
 
     function toggleDetail(card) {
         card.querySelector('.detail').classList.toggle('hidden');
+        card.classList.remove('card-flip');
+        void card.offsetWidth;
+        card.classList.add('card-flip');
+        playPop();
     }
 
     function openThoughtPopup() {
@@ -648,11 +759,36 @@
         if (foodType === basketType) {
             zone.querySelector('div').appendChild(draggable);
             draggable.setAttribute('draggable', 'false');
-            draggable.classList.add('bg-green-50', 'border-green-400', 'scale-90', 'opacity-80');
+            draggable.classList.add('bg-green-50', 'border-green-400', 'scale-90', 'opacity-80', 'plop');
             draggable.style.boxShadow = "none";
+            draggable.addEventListener('animationend', function handler() {
+                draggable.classList.remove('plop');
+                draggable.removeEventListener('animationend', handler);
+            });
+            zone.classList.remove('zone-pulse');
+            void zone.offsetWidth;
+            zone.classList.add('zone-pulse');
+            playCorrect();
+            if (checkAllSorted()) {
+                setTimeout(function () { playSuccess(); launchConfetti(); }, 250);
+            }
         } else {
+            zone.classList.remove('shake');
+            void zone.offsetWidth;
+            zone.classList.add('shake');
+            zone.addEventListener('animationend', function handler() {
+                zone.classList.remove('shake');
+                zone.removeEventListener('animationend', handler);
+            });
+            playWrong();
             openErrorPopup(foodName, foodType, basketType);
         }
+    }
+
+    // 모든 음식이 제자리에 분류되었는지 확인
+    function checkAllSorted() {
+        const remaining = document.querySelectorAll('#food-source .draggable-food[draggable="true"]');
+        return remaining.length === 0;
     }
 
     let activeDraggable = null;
@@ -721,13 +857,27 @@
         const isK8Ok = (k8.includes('건강') || k8.includes('튼튼') || k8.includes('쑥쑥'));
 
         if(isF1Ok && isF2Ok && isF3Ok && isF4Ok && isF5Ok && isF6Ok && isK7Ok && isK8Ok) {
-            document.getElementById('final-success').classList.remove('hidden');
+            const success = document.getElementById('final-success');
+            success.classList.remove('hidden');
+            success.classList.remove('trophy-pop');
+            void success.offsetWidth;
+            success.classList.add('trophy-pop');
+            playSuccess();
+            launchConfetti();
+            if (typeof clearDemoProgress === 'function') clearDemoProgress();
             const scrollable = document.querySelector('#page3 .overflow-y-auto');
             setTimeout(function () {
                 scrollable.scrollTo({ top: scrollable.scrollHeight, behavior: 'smooth' });
             }, 100);
         } else {
-            alert('빈칸을 다시 확인해보세요!\n(힌트: 영양소의 핵심 기능을 짧게 적어보세요)');
+            playWrong();
+            const btn = document.querySelector('#page3 button[onclick="checkFinal()"]');
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+            document.getElementById('error-title').textContent = '앗, 조금만 더!';
+            document.getElementById('error-msg').innerHTML = '빈칸을 다시 확인해볼까요?<br><span class="text-blue-600">힌트: 영양소가 하는 일을 짧게 적어보세요.</span>';
+            document.getElementById('error-popup').style.display = 'flex';
         }
     }
 
@@ -738,6 +888,8 @@
     const __urlParams = new URLSearchParams(window.location.search);
     const __studentName = __urlParams.get('name') || '';
     const __apiUrl = __urlParams.get('api') || '';
+    const __demo = (__urlParams.get('demo') === '1') || !__apiUrl;
+    const __progressKey = 'progress:pangpang1:' + (__studentName || 'guest');
 
     if (__studentName) {
         const headerSpan = document.querySelector('#welcome h1 span');
@@ -757,6 +909,13 @@
 
     function saveActivity() {
         const btn = document.getElementById('save-btn');
+
+        // 체험(데모) 모드: 시트 저장 대신 안내만 보여준다.
+        if (__demo) {
+            showDemoSaveNotice();
+            return;
+        }
+
         if (!__studentName || !__apiUrl) {
             alert('학생 이름이 확인되지 않았어요.\n메인 화면(영양 팡팡)에서 다시 시작해주세요.');
             return;
@@ -805,6 +964,60 @@
             btn.disabled = false;
             btn.innerText = oldText;
         });
+    }
+
+    /* ───── 체험(데모) 모드: 이어하기 저장/복원 + 저장 안내 ───── */
+    function collectDemoState() {
+        const inputs = {};
+        document.querySelectorAll('input, textarea').forEach(function (el) {
+            if (el.id) inputs[el.id] = el.value;
+        });
+        return { page: currentPageId, inputs: inputs };
+    }
+
+    function saveDemoProgress() {
+        if (!__demo) return;
+        try { localStorage.setItem(__progressKey, JSON.stringify(collectDemoState())); } catch (e) {}
+    }
+
+    function restoreDemoProgress() {
+        if (!__demo) return;
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem(__progressKey)); } catch (e) {}
+        if (!s) return;
+        if (s.inputs) {
+            Object.keys(s.inputs).forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = s.inputs[id];
+            });
+        }
+        if (s.page && document.getElementById(s.page)) showPage(s.page);
+    }
+
+    function clearDemoProgress() {
+        try { localStorage.removeItem(__progressKey); } catch (e) {}
+    }
+
+    function showDemoSaveNotice() {
+        let m = document.getElementById('demo-save-modal');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'demo-save-modal';
+            m.className = 'modal-overlay';
+            m.innerHTML = '<div class="retro-card p-5 md:p-6 max-w-xs w-full text-center bg-white border-teal-600 border-[3px] animate-pop">'
+                + '<div class="text-4xl mb-2">💾</div>'
+                + '<p class="font-jua text-base md:text-lg leading-relaxed mb-4 break-keep">지금은 체험 모드예요.<br><span class="text-teal-600">선생님이 구글 시트를 연결하면 저장돼요.</span><br>지금까지 한 내용은 이 기기에 저장되어 다음에 이어서 할 수 있어요.</p>'
+                + '<button id="demo-save-ok" class="bg-teal-500 text-white px-5 py-2 rounded-xl font-jua text-base shadow-[3px_3px_0px_0px_#000] w-full">확인</button>'
+                + '</div>';
+            document.body.appendChild(m);
+            m.querySelector('#demo-save-ok').addEventListener('click', function () { m.style.display = 'none'; });
+        }
+        m.style.display = 'flex';
+    }
+
+    if (__demo) {
+        document.addEventListener('input', saveDemoProgress);
+        restoreDemoProgress();
     }
 </script>
 

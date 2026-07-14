@@ -274,6 +274,155 @@
                 padding: 0.35rem 0.7rem;
             }
         }
+
+        /* ───── 선생님 설정 / 체험 모드 ───── */
+        .settings-link {
+            font-family: 'Jua', sans-serif;
+            font-size: 1rem;
+            color: #4F46E5;
+            background: white;
+            border: 2px solid #C7D2FE;
+            border-radius: 9999px;
+            padding: 0.4rem 1.2rem;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+        }
+
+        .settings-link:hover {
+            background: #EEF2FF;
+            border-color: #A5B4FC;
+        }
+
+        .settings-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .settings-card {
+            background: white;
+            border: 4px solid var(--border-color);
+            border-radius: 1.75rem;
+            box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        .settings-card h3 {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.5rem;
+            color: #4F46E5;
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-card p {
+            font-size: 0.95rem;
+            color: #4B5563;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            word-break: keep-all;
+        }
+
+        .settings-card input {
+            width: 100%;
+            border: 2px solid #D1D5DB;
+            border-radius: 0.9rem;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.9rem;
+            outline: none;
+            margin-bottom: 0.75rem;
+        }
+
+        .settings-card input:focus {
+            border-color: #6366F1;
+        }
+
+        .settings-btn-row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-btn {
+            font-family: 'Jua', sans-serif;
+            font-size: 1rem;
+            border: none;
+            border-radius: 0.9rem;
+            padding: 0.6rem 1.1rem;
+            cursor: pointer;
+        }
+
+        .settings-btn.primary {
+            background: #4F46E5;
+            color: white;
+            box-shadow: 0 4px 0px 0px #3730A3;
+        }
+
+        .settings-btn.primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px 0px #3730A3;
+        }
+
+        .settings-btn.ghost {
+            background: #F3F4F6;
+            color: #4B5563;
+        }
+
+        #settings-status {
+            font-size: 0.9rem;
+            color: #059669;
+            min-height: 1.2rem;
+            margin-bottom: 0.5rem;
+            word-break: keep-all;
+        }
+
+        #student-link-area {
+            border-top: 2px dashed #E5E7EB;
+            padding-top: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        #student-link-area p {
+            font-family: 'Jua', sans-serif;
+            color: #4F46E5;
+            margin-bottom: 0.4rem;
+        }
+
+        .demo-banner {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #FEF3C7;
+            color: #92400E;
+            border-top: 3px solid #F59E0B;
+            font-family: 'Jua', sans-serif;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 0.6rem 1rem;
+            z-index: 200;
+            word-break: keep-all;
+        }
+
+        /* 체험 배너가 내용을 가리지 않도록 데모 모드에서만 아래 여백 확보 */
+        body.demo-on .cover-container {
+            padding-bottom: 3.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -310,10 +459,11 @@
                     </h1>
                 </div>
 
-                <div class="pb-6 md:pb-10">
+                <div class="pb-6 md:pb-10 flex flex-col items-center gap-4">
                     <button onclick="goToLogin()" class="start-btn text-2xl md:text-4xl px-12 py-4 md:px-24 md:py-6">
                         시작하기 ▶
                     </button>
+                    <button id="settings-open-btn" onclick="openSettings()" class="settings-link">⚙️ 선생님 설정</button>
                 </div>
             </div>
 
@@ -352,7 +502,7 @@
                 <div class="text-center mb-8 md:mb-12 shrink-0">
                     <h2 class="font-jua text-2xl md:text-4xl">
                         <span class="title-badge px-6 py-3 md:px-10 md:py-4">
-                            <span id="welcome-name">친구</span>야, 신나는 영양 탐험을 떠나요! 🚩
+                            <span id="welcome-name">친구</span><span id="welcome-particle">야</span>, 신나는 영양 탐험을 떠나자! 🚩
                         </span>
                     </h2>
                 </div>
@@ -411,12 +561,93 @@
 
     </div>
 
+    <!-- 선생님 설정 창 -->
+    <div id="settings-modal" class="settings-overlay">
+        <div class="settings-card">
+            <h3>선생님 설정</h3>
+            <p>구글 시트 웹 앱 주소(끝이 <b>/exec</b>)를 붙여넣고 연결하면, 학생 명단과 결과 저장이 켜져요.</p>
+            <input id="settings-url" type="text" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+            <div class="settings-btn-row">
+                <button class="settings-btn primary" onclick="connectSheet()">연결하기</button>
+                <button class="settings-btn ghost" onclick="disconnectSheet()">연결 해제</button>
+                <button class="settings-btn ghost" onclick="closeSettings()">닫기</button>
+            </div>
+            <div id="settings-status"></div>
+            <div id="student-link-area" class="hidden">
+                <p>학생용 주소</p>
+                <input id="student-link" type="text" readonly>
+                <div class="settings-btn-row">
+                    <button class="settings-btn primary" onclick="copyStudentLink()">복사</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 체험 모드 안내 배너 -->
+    <div id="demo-banner" class="demo-banner hidden">
+        지금은 체험 모드예요. 선생님이 '선생님 설정'에서 구글 시트를 연결하면 학생 명단과 저장이 켜져요.
+    </div>
+
     <script>
-        // ⚠️ Google Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
-        //    apps_script.gs 파일을 배포한 뒤 받은 URL입니다.
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3_W_W-ClF7roLRfZkLlingp8JBaIzrSLRyxL9D2dae5mJUfZLO9SFfZb8R4D51b1w/exec';
+        // 기본 연결 주소. 비워 두면 처음 여는 사람은 체험 모드가 되고,
+        // 선생님이 '선생님 설정'에서 자기 구글 시트 주소를 연결해 사용합니다.
+        // (이전에 쓰던 주소가 필요하면 아래 주석의 주소를 설정 창에 붙여넣으세요.)
+        //   https://script.google.com/macros/s/AKfycbw3_W_W-ClF7roLRfZkLlingp8JBaIzrSLRyxL9D2dae5mJUfZLO9SFfZb8R4D51b1w/exec
+        const APPS_SCRIPT_URL = '';
+
+        const LS_API_KEY = 'pangpang:apiUrl';
 
         let selectedName = '';
+        let effectiveApi = '';       // 실제로 사용할 시트 주소 (데모면 빈 값)
+        let appMode = 'demo';        // 'student' | 'teacher' | 'demo'
+
+        // 주소가 실제 exec 주소 형태인지 확인
+        function isValidExec(u) {
+            return typeof u === 'string'
+                && /^https?:\/\//.test(u)
+                && u.indexOf('YOUR_APPS_SCRIPT_URL') === -1;
+        }
+
+        // 학생용 링크(#c=...)에서 주소 추출
+        function getLinkedApiFromHash() {
+            const h = window.location.hash || '';
+            const m = h.match(/[#&]c=([^&]+)/);
+            return m ? decodeURIComponent(m[1]) : '';
+        }
+
+        // 연결 상태 자동 판별: 학생 링크 > 저장된 주소 > 기본 주소 > 데모
+        function detectMode() {
+            const linked = getLinkedApiFromHash();
+            if (isValidExec(linked)) { appMode = 'student'; effectiveApi = linked; return; }
+
+            const saved = localStorage.getItem(LS_API_KEY);
+            if (isValidExec(saved)) { appMode = 'teacher'; effectiveApi = saved; return; }
+
+            if (isValidExec(APPS_SCRIPT_URL)) { appMode = 'teacher'; effectiveApi = APPS_SCRIPT_URL; return; }
+
+            appMode = 'demo'; effectiveApi = '';
+        }
+
+        // 모드에 따른 화면 정리 (⚙️ 노출/제거, 체험 배너)
+        function applyModeUI() {
+            const settingsBtn = document.getElementById('settings-open-btn');
+            const demoBanner = document.getElementById('demo-banner');
+
+            if (appMode === 'student') {
+                // 학생 링크로 들어오면 설정 버튼 자체를 DOM에서 제거
+                if (settingsBtn && settingsBtn.parentNode) settingsBtn.parentNode.removeChild(settingsBtn);
+                if (demoBanner) demoBanner.classList.add('hidden');
+                document.body.classList.remove('demo-on');
+            } else {
+                if (appMode === 'demo') {
+                    if (demoBanner) demoBanner.classList.remove('hidden');
+                    document.body.classList.add('demo-on');
+                } else {
+                    if (demoBanner) demoBanner.classList.add('hidden');
+                    document.body.classList.remove('demo-on');
+                }
+            }
+        }
 
         function goToLogin() {
             window.scrollTo(0, 0);
@@ -432,15 +663,24 @@
             errorEl.classList.add('hidden');
             loginBtn.disabled = true;
 
-            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
-                select.innerHTML = '<option value="">⚙️ 설정이 필요해요</option>';
-                errorEl.textContent = 'Apps Script URL이 설정되지 않았어요. 선생님께 문의해주세요.';
-                errorEl.classList.remove('hidden');
+            select.onchange = function () { loginBtn.disabled = !select.value; };
+
+            // 체험(데모) 모드: 시트 없이 학생1~학생30으로 체험
+            if (appMode === 'demo') {
+                select.innerHTML = '<option value="">-- 이름을 선택하세요 --</option>';
+                for (let i = 1; i <= 30; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = '학생' + i;
+                    opt.textContent = '학생' + i;
+                    select.appendChild(opt);
+                }
                 return;
             }
 
+            // 연동 모드: 시트에서 실제 명단 불러오기
+            select.innerHTML = '<option value="">⏳ 이름을 불러오는 중...</option>';
             try {
-                const res = await fetch(APPS_SCRIPT_URL + '?action=getNames');
+                const res = await fetch(effectiveApi + '?action=getNames');
                 const data = await res.json();
 
                 if (data.error || !Array.isArray(data.names)) {
@@ -457,10 +697,6 @@
                     opt.textContent = name;
                     select.appendChild(opt);
                 });
-
-                select.onchange = function () {
-                    loginBtn.disabled = !select.value;
-                };
             } catch (err) {
                 console.error(err);
                 select.innerHTML = '<option value="">-- 명단 불러오기 실패 --</option>';
@@ -469,11 +705,24 @@
             }
         }
 
+        // 이름 끝 글자 받침에 따라 호격 조사(야/아)를 정한다.
+        // 받침 없음(모음 끝) → '야', 받침 있음 → '아', 한글이 아니면(숫자 등) '아'.
+        function vocativeParticle(name) {
+            const s = (name || '').trim();
+            if (!s) return '야';
+            const code = s.charCodeAt(s.length - 1);
+            if (code >= 0xAC00 && code <= 0xD7A3) {
+                return ((code - 0xAC00) % 28 === 0) ? '야' : '아';
+            }
+            return '아';
+        }
+
         function goToToc() {
             const select = document.getElementById('name-select');
             if (!select.value) return;
             selectedName = select.value;
             document.getElementById('welcome-name').textContent = selectedName;
+            document.getElementById('welcome-particle').textContent = vocativeParticle(selectedName);
             document.getElementById('login-page').classList.add('hidden-page');
             document.getElementById('toc-page').classList.remove('hidden-page');
         }
@@ -485,22 +734,118 @@
             document.getElementById('activity-title').textContent = title;
             document.getElementById('activity-name').textContent = selectedName;
 
+            const isDemo = (appMode === 'demo');
             const params = new URLSearchParams({
                 name: selectedName,
                 activity: which,
-                api: APPS_SCRIPT_URL
+                api: isDemo ? '' : effectiveApi,
+                demo: isDemo ? '1' : '0'
             });
 
             const iframe = document.getElementById('activity-iframe');
             iframe.src = encodeURI(file) + '?' + params.toString();
 
             document.getElementById('activity-page').classList.remove('hidden-page');
+
+            // 활동 화면에서는 체험 배너를 잠시 숨긴다.
+            const demoBanner = document.getElementById('demo-banner');
+            if (demoBanner) demoBanner.classList.add('hidden');
         }
 
         function closeActivity() {
             document.getElementById('activity-iframe').src = 'about:blank';
             document.getElementById('activity-page').classList.add('hidden-page');
+
+            // 활동 선택으로 돌아오면 체험 모드일 때 배너를 다시 보인다.
+            const demoBanner = document.getElementById('demo-banner');
+            if (demoBanner && appMode === 'demo') demoBanner.classList.remove('hidden');
         }
+
+        /* ───── 선생님 설정 ───── */
+        function openSettings() {
+            const modal = document.getElementById('settings-modal');
+            const input = document.getElementById('settings-url');
+            const saved = localStorage.getItem(LS_API_KEY);
+            input.value = isValidExec(saved) ? saved : '';
+            document.getElementById('settings-status').textContent =
+                appMode === 'teacher' ? '현재 구글 시트에 연결되어 있어요.'
+                : appMode === 'demo' ? '현재 체험 모드예요.' : '';
+            document.getElementById('student-link-area').classList.add('hidden');
+            modal.style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        function connectSheet() {
+            const input = document.getElementById('settings-url');
+            const status = document.getElementById('settings-status');
+            const url = (input.value || '').trim();
+
+            if (!isValidExec(url)) {
+                status.style.color = '#dc2626';
+                status.textContent = "주소 형식이 올바르지 않아요. 끝이 '/exec'인 웹 앱 주소를 붙여넣어 주세요.";
+                return;
+            }
+
+            localStorage.setItem(LS_API_KEY, url);
+            effectiveApi = url;
+            appMode = 'teacher';
+            status.style.color = '#059669';
+            status.textContent = '연결되었어요! 학생 명단을 불러옵니다.';
+
+            showStudentLink(url);
+            applyModeUI();
+
+            // 새로고침 없이 즉시 반영: 명단 화면이면 바로 다시 불러오기
+            const loginVisible = !document.getElementById('login-page').classList.contains('hidden-page');
+            if (loginVisible) loadNames();
+        }
+
+        function disconnectSheet() {
+            localStorage.removeItem(LS_API_KEY);
+            detectMode();
+            applyModeUI();
+            document.getElementById('student-link-area').classList.add('hidden');
+            const status = document.getElementById('settings-status');
+            status.style.color = '#059669';
+            status.textContent = (appMode === 'demo')
+                ? '체험 모드로 전환했어요.'
+                : '기본 연결로 돌아갔어요.';
+            const loginVisible = !document.getElementById('login-page').classList.contains('hidden-page');
+            if (loginVisible) loadNames();
+        }
+
+        function showStudentLink(url) {
+            const area = document.getElementById('student-link-area');
+            const link = document.getElementById('student-link');
+            const base = window.location.origin + window.location.pathname;
+            link.value = base + '#c=' + encodeURIComponent(url);
+            area.classList.remove('hidden');
+        }
+
+        function copyStudentLink() {
+            const link = document.getElementById('student-link');
+            const status = document.getElementById('settings-status');
+            link.select();
+            link.setSelectionRange(0, 99999);
+            const done = function () {
+                status.style.color = '#059669';
+                status.textContent = '학생용 주소를 복사했어요!';
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link.value).then(done).catch(function () {
+                    try { document.execCommand('copy'); done(); } catch (e) {}
+                });
+            } else {
+                try { document.execCommand('copy'); done(); } catch (e) {}
+            }
+        }
+
+        // 초기화
+        detectMode();
+        applyModeUI();
     </script>
 </body>
 
